@@ -1,0 +1,6 @@
+import { Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { AuthService } from '../../core/auth/auth.service';
+@Component({selector:'app-inicio',imports:[RouterLink],template:`
+<p class="eyebrow">TU PORTAL DE PRÁCTICAS</p><h1>Bienvenido a Practia.</h1><p class="muted">Tu sesión está activa como {{auth.session()?.rol}}.</p><section class="banner"><div><p class="eyebrow">ESTRUCTURA INICIAL</p><h2>El siguiente paso empieza aquí.</h2><p>La base de la aplicación está preparada. Los módulos del trámite se implementarán sobre esta estructura.</p></div><span class="banner-icon">↗</span></section><div class="cards"><a routerLink="/expedientes"><span>01</span><h3>Expedientes</h3><p>Solicitud, requisitos y seguimiento del trámite.</p></a><a routerLink="/evaluaciones"><span>02</span><h3>Evaluación de informes</h3><p>Versiones, revisión y observaciones del docente.</p></a><a routerLink="/chat"><span>03</span><h3>Conversaciones</h3><p>Coordinación entre estudiante y docente asignado.</p></a><a routerLink="/revision-ia"><span>04</span><h3>Asistente de revisión</h3><p>Hallazgos sugeridos que valida el docente.</p></a></div>`})
+export class InicioComponent {readonly auth=inject(AuthService);}

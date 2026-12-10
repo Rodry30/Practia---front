@@ -1,0 +1,6 @@
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { AuthService } from '../auth/auth.service';
+@Component({selector:'app-shell',imports:[RouterLink,RouterLinkActive,RouterOutlet],template:`
+<div class="app-shell"><aside><a class="brand" routerLink="/inicio">Practia<span>●</span></a><p class="eyebrow">MI ESPACIO</p><nav><a routerLink="/inicio" routerLinkActive="active">Inicio</a><a routerLink="/expedientes" routerLinkActive="active">Expedientes</a><a routerLink="/constancias" routerLinkActive="active">Constancias</a><a routerLink="/evaluaciones" routerLinkActive="active">Evaluaciones</a><a routerLink="/chat" routerLinkActive="active">Conversaciones</a><a routerLink="/revision-ia" routerLinkActive="active">Asistente de revisión</a><a routerLink="/notificaciones" routerLinkActive="active">Notificaciones</a></nav><button class="secondary" (click)="auth.logout()">Cerrar sesión</button></aside><div class="workspace"><header><span>Gestión de prácticas preprofesionales</span><strong>{{auth.session()?.nombre}}</strong></header><main><router-outlet /></main></div></div>`})
+export class ShellComponent {readonly auth=inject(AuthService);}
