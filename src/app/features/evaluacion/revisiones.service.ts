@@ -4,7 +4,7 @@ import { RuntimeConfigService } from '../../core/config/runtime-config.service';
 import { EnvioInforme } from '../comision/envios.service';
 export interface RevisionInforme {id:string;versionId:string;docenteId:string;resultado:string;observaciones:string;creadaEn:string;nombre:string;tamanio:number;firmaDeclarada:boolean;}
 export interface DetalleRevisionInforme {informe:EnvioInforme;revision:RevisionInforme|null;}
-export function estadoInforme(estado:string){return ({PENDIENTE_REVISION:'Pendiente de revisión',OBSERVADO_DOCENTE:'Observado por docente',OBSERVACIONES_FORMALIZADAS:'Observaciones formalizadas'} as Record<string,string>)[estado]||estado;}
+export function estadoInforme(estado:string){return ({PENDIENTE_REVISION:'Pendiente de revisión',OBSERVADO_DOCENTE:'Observado por docente',OBSERVACIONES_FORMALIZADAS:'Observaciones formalizadas',OBSERVACIONES_COMUNICADAS:'Observaciones comunicadas'} as Record<string,string>)[estado]||estado;}
 @Injectable({providedIn:'root'}) export class RevisionesService {
  private readonly http=inject(HttpClient);private readonly config=inject(RuntimeConfigService);
  private ruta(id:string,comision:boolean){return `${this.config.apiBaseUrl}/api/evaluacion/${comision?'comision/expedientes':'docente/informes'}/${encodeURIComponent(id)}/revision`;}

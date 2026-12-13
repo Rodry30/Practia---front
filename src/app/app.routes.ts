@@ -7,6 +7,10 @@ import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'secretaria/observaciones',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
+  {path:'secretaria/observaciones/:id',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
+  {path:'mis-observaciones',canActivate:[estudianteGuard],data:{secretaria:false},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
+  {path:'mis-observaciones/:id',canActivate:[estudianteGuard],data:{secretaria:false},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
   {path:'docente/informes/:id',canActivate:[docenteGuard],loadComponent:()=>import('./features/evaluacion/revisar-informe-page.component').then(m=>m.RevisarInformePageComponent)},
   {path:'docente/informes',canActivate:[docenteGuard],loadComponent:()=>import('./features/evaluacion/informes-docente.component').then(m=>m.InformesDocenteComponent)},
   {path:'comision/expedientes',canActivate:[comisionGuard],loadComponent:()=>import('./features/comision/expedientes.component').then(m=>m.ExpedientesComisionComponent)},
