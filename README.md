@@ -65,3 +65,82 @@ El chat usará consulta periódica al estar abierto; esa lógica se desarrollar�
 con su API. La IA es una ayuda del docente y no aprueba ni califica automáticamente.
 
 Referencia de compatibilidad: [Angular](https://angular.dev/reference/versions).
+
+## Sistema visual
+
+Tema Navy on marble, Manrope local e iconos SVG propios. Consulta docs/UI.md para
+los estados de interacción, accesibilidad y guía de verificación. El catálogo
+visual de los 23 iconos está disponible en /icons/index.html.
+
+## CU01 — Consultar requisitos y formatos
+
+Ruta /requisitos, disponible para estudiantes desde el menú y el inicio.
+Incluye consulta por Escuela autenticada, búsqueda sin distinguir tildes o
+mayúsculas, estados de carga/error/vacío y descarga mediante HttpClient autenticado.
+El catálogo demo muestra seis referencias preliminares y formatos no publicados.
+No se han creado formularios institucionales ficticios.
+
+Validación: comprobación de tipos y build de producción; cuatro comprobaciones
+en navegador. API y evidencias detalladas en el backend, docs/casos-de-uso/CU01.
+Despliegue local actualizado con docker compose up -d --build --no-deps portal-web.
+
+## CU02 — Presentar solicitud de constancia
+
+Ruta /solicitudes/nueva para estudiantes: seis PDFs, asunto y declaración.
+El cargo /solicitudes/:id muestra el número de recepción y permite recuperar archivos.
+Los enlaces de cargo conservan el destino interno al pasar por el login.
+Hasta 10 MB por PDF y 50 MB por envío; los reintentos conservan la clave en memoria.
+La selección completa de archivos en navegador quedó pendiente de prueba automatizada;
+el envío multipart se verificó por HTTP. Cinco comprobaciones de interfaz fueron correctas.
+Detalles: [CU02](src/app/features/solicitudes/README.md).
+
+## CU06 — Revisar requisitos
+
+Secretaría dispone de /secretaria/expedientes y /secretaria/expedientes/:id desde Inicio
+y el menú. Incluye filtros, descarga, decisión por documento, motivos y revisión final.
+El cargo del estudiante refleja el estado actual. Pruebas y límites en el backend:
+docs/casos-de-uso/CU06/README.md. No se modificó TA_2.
+
+## CU07 — Derivar expediente a la Comisión
+
+Secretaría puede derivar desde el expediente conforme. Comisión dispone de
+/comision/expedientes y detalle con documentos originales. El cargo del estudiante
+muestra la derivación. Accesos desde Inicio y Expedientes según el rol.
+No se modificó TA_2; notas de diagramación en el backend, docs/diagramas-pendientes.md.
+
+## CU10 — Asignar docente calificador
+
+Comisión puede buscar y seleccionar docentes activos desde el detalle de un expediente
+derivado en /comision/expedientes. La asignación queda registrada y no se sobrescribe.
+Evaluación verifica de nuevo los datos al confirmar. Próximo incremento: envío del
+informe al calificador (CU11). TA_2 no se modificó.
+
+
+## CU11 — Derivar informe al docente asignado
+
+La Comisión envía el primer entregable RQ-03 al docente asignado sin volver a adjuntarlo.
+El docente lo recibe en /docente/informes y puede descargar el PDF original.
+RQ-03 ahora se denomina Informe de prácticas (primer entregable); la estructura
+es REF-01, material de consulta, no un adjunto. Cinco unitarias y doce comprobaciones
+HTTP esenciales correctas; contenedores actualizados. Documentación y diagramas
+pendientes: Practia - Back/docs/casos-de-uso/CU11 y docs/diagramas-pendientes.md.
+
+
+## CU14 — Revisar informe y registrar observaciones
+
+Docente: Evaluaciones → Revisar informe. Permite descargar el original, registrar un
+resumen y adjuntar un PDF con observaciones firmadas declaradas (10 MB). Se conserva
+el original; la Comisión consulta la evidencia para CU12. Estado OBSERVADO_DOCENTE;
+la autenticidad de la firma no se certifica automáticamente. Cinco unitarias y diez
+HTTP esenciales correctas; contenedores actualizados. Detalle y diagramas pendientes:
+Practia - Back/docs/casos-de-uso/CU14 y docs/diagramas-pendientes.md.
+
+
+## CU12 — Formalizar observaciones por la Comisión
+
+Comisión: abrir expediente → Revisión del informe → Formalización. Ratifica la revisión
+del docente y su PDF, con nota administrativa opcional, responsable y fecha. Preserva
+ambos archivos y cambia el informe a OBSERVACIONES_FORMALIZADAS; la comunicación al
+estudiante corresponde al siguiente CU08. Cinco unitarias y diez HTTP esenciales
+correctas; contenedores actualizados. Detalle: Practia - Back/docs/casos-de-uso/CU12.
+Instrucciones de diagramas: docs/diagramas-pendientes.md. TA_2 no se modifica.

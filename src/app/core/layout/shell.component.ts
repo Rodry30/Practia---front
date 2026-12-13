@@ -1,6 +1,47 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Component, inject, signal, ElementRef, viewChild } from '@angular/core';
+import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../auth/auth.service';
-@Component({selector:'app-shell',imports:[RouterLink,RouterLinkActive,RouterOutlet],template:`
-<div class="app-shell"><aside><a class="brand" routerLink="/inicio">Practia<span>●</span></a><p class="eyebrow">MI ESPACIO</p><nav><a routerLink="/inicio" routerLinkActive="active">Inicio</a><a routerLink="/expedientes" routerLinkActive="active">Expedientes</a><a routerLink="/constancias" routerLinkActive="active">Constancias</a><a routerLink="/evaluaciones" routerLinkActive="active">Evaluaciones</a><a routerLink="/chat" routerLinkActive="active">Conversaciones</a><a routerLink="/revision-ia" routerLinkActive="active">Asistente de revisión</a><a routerLink="/notificaciones" routerLinkActive="active">Notificaciones</a></nav><button class="secondary" (click)="auth.logout()">Cerrar sesión</button></aside><div class="workspace"><header><span>Gestión de prácticas preprofesionales</span><strong>{{auth.session()?.nombre}}</strong></header><main><router-outlet /></main></div></div>`})
-export class ShellComponent {readonly auth=inject(AuthService);}
+import { IconComponent, IconName } from '../../shared/components/icon.component';
+import { SkeletonComponent } from '../../shared/components/skeleton.component';
+
+@Component({selector:'app-shell',imports:[RouterLink,RouterLinkActive,RouterOutlet,IconComponent,SkeletonComponent],template:`
+<a class="skip-link" href="#main-content">Saltar al contenido</a>
+<div class="app-shell">
+<aside>
+  <div class="sidebar-top"><a class="brand" routerLink="/inicio"><span class="brand-mark"><app-icon name="practia" /></span>practia<span class="brand-dot">.</span></a><button class="icon-button mobile-menu" (click)="menuOpen.set(!menuOpen())" [attr.aria-expanded]="menuOpen()" aria-controls="main-nav" aria-label="Abrir o cerrar navegación"><app-icon [name]="menuOpen() ? 'close' : 'menu'" /></button></div>
+  <p class="eyebrow nav-label">MI ESPACIO</p>
+  <nav id="main-nav" aria-label="Navegación principal" [class.is-open]="menuOpen()">@for(item of items; track item.path){<a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen.set(false)"><app-icon [name]="item.icon" /><span>{{item.label}}</span><span class="nav-active-dot" aria-hidden="true"></span></a>}</nav>
+  <div class="sidebar-bottom"><div class="sidebar-note"><app-icon name="book" /><strong>Un paso a la vez.</strong><p>Cada etapa te acerca a tu futuro profesional.</p></div><button class="secondary logout" (click)="auth.logout()"><app-icon name="logout" />Cerrar sesión</button><small>Practia · Portal académico</small></div>
+</aside>
+<div class="workspace"><header><span class="header-context">Prácticas preprofesionales <span class="header-divider">/</span> <strong>Mi espacio</strong></span><div class="user-profile"><span class="avatar">{{initials()}}</span><span><strong>{{auth.session()?.nombre}}</strong><small>{{auth.session()?.rol}}</small></span></div></header>
+<main id="main-content" #mainContent tabindex="-1" [attr.aria-busy]="navigating()">
+@if(navigationError()){<div class="alert error-alert" role="alert"><app-icon name="alert" /><span>No pudimos abrir esa sección. Comprueba tu conexión y vuelve a seleccionarla en el menú.</span></div>}
+@if(navigating()){<app-skeleton />}
+<div [hidden]="navigating()"><router-outlet /></div>
+</main><footer class="workspace-footer"><span>Tu proceso, más claro. Tu futuro, más cerca.</span><span>Practia · Prototipo académico</span></footer></div></div>`})
+export class ShellComponent {
+  readonly auth=inject(AuthService);
+  readonly menuOpen=signal(false);
+  readonly navigating=signal(false);
+  readonly navigationError=signal(false);
+  private readonly mainContent=viewChild<ElementRef<HTMLElement>>('mainContent');
+  readonly items: {path:string;label:string;icon:IconName}[]=[
+    {path:'/inicio',label:'Inicio',icon:'home'},
+    ...(this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/requisitos',label:'Requisitos y formatos',icon:'book' as IconName},{path:'/solicitudes/nueva',label:'Presentar solicitud',icon:'upload' as IconName}]:[]), {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/expedientes':this.auth.session()?.rol==='COMISION'?'/comision/expedientes':'/expedientes',label:'Expedientes',icon:'folder'},
+    {path:'/constancias',label:'Constancias',icon:'certificate'}, {path:this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/evaluaciones',label:'Evaluaciones',icon:'review'},
+    {path:'/chat',label:'Conversaciones',icon:'chat'}, {path:'/revision-ia',label:'Asistente de revisión',icon:'spark'},
+    {path:'/notificaciones',label:'Notificaciones',icon:'bell'}
+  ];
+  constructor(){
+    inject(Router).events.pipe(takeUntilDestroyed()).subscribe(event=>{
+      if(event instanceof NavigationStart){this.navigationError.set(false);this.navigating.set(true);}
+      if(event instanceof NavigationEnd || event instanceof NavigationCancel || event instanceof NavigationError){
+        this.navigating.set(false);
+        if(event instanceof NavigationError) this.navigationError.set(true);
+        if(event instanceof NavigationEnd){this.menuOpen.set(false);this.mainContent()?.nativeElement.focus();}
+      }
+    });
+  }
+  initials():string{return this.auth.session()?.nombre.trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('').toUpperCase() || 'P';}
+}

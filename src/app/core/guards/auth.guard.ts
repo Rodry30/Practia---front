@@ -1,4 +1,9 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
-export const authGuard:CanActivateFn=()=>inject(AuthService).token()?true:inject(Router).createUrlTree(['/login']);
+export const authGuard:CanActivateFn=(_route,state)=>{
+ if(inject(AuthService).token())return true;
+ const router=inject(Router);
+ // Solo conservar destinos internos de solicitud y revisión; nunca redirigir a destinos externos.
+ return /^\/(?:docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(state.url) ? router.createUrlTree(['/login'],{queryParams:{returnUrl:state.url}}) : router.createUrlTree(['/login']);
+};

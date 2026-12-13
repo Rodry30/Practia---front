@@ -1,8 +1,21 @@
+import { docenteGuard } from './core/guards/docente.guard';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
+import { comisionGuard } from './core/guards/comision.guard';
+import { secretariaGuard } from './core/guards/secretaria.guard';
+import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'docente/informes/:id',canActivate:[docenteGuard],loadComponent:()=>import('./features/evaluacion/revisar-informe-page.component').then(m=>m.RevisarInformePageComponent)},
+  {path:'docente/informes',canActivate:[docenteGuard],loadComponent:()=>import('./features/evaluacion/informes-docente.component').then(m=>m.InformesDocenteComponent)},
+  {path:'comision/expedientes',canActivate:[comisionGuard],loadComponent:()=>import('./features/comision/expedientes.component').then(m=>m.ExpedientesComisionComponent)},
+  {path:'comision/expedientes/:id',canActivate:[comisionGuard],loadComponent:()=>import('./features/comision/expedientes.component').then(m=>m.ExpedientesComisionComponent)},
+  {path:'secretaria/expedientes',canActivate:[secretariaGuard],loadComponent:()=>import('./features/secretaria/bandeja.component').then(m=>m.BandejaSecretariaComponent)},
+  {path:'secretaria/expedientes/:id',canActivate:[secretariaGuard],loadComponent:()=>import('./features/secretaria/revision.component').then(m=>m.RevisionRequisitosComponent)},
+  {path:'solicitudes/nueva',canActivate:[estudianteGuard],loadComponent:()=>import('./features/solicitudes/solicitud.component').then(m=>m.SolicitudComponent)},
+  {path:'solicitudes/:id',canActivate:[estudianteGuard],loadComponent:()=>import('./features/solicitudes/solicitud.component').then(m=>m.SolicitudComponent)},
+  {path:'requisitos',canActivate:[estudianteGuard],loadComponent:()=>import('./features/requisitos/requisitos.component').then(m=>m.RequisitosComponent)},
   {path:'inicio',loadComponent:()=>import('./features/inicio/inicio.component').then(m=>m.InicioComponent)},
   ...[
    ['expedientes','Expedientes','Aquí se gestionarán solicitudes, requisitos, derivaciones y validaciones.'],
