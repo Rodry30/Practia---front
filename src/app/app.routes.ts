@@ -7,6 +7,8 @@ import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'constancias',canActivate:[estudianteGuard],loadComponent:()=>import('./features/constancias/mis-constancias.component').then(m=>m.MisConstanciasComponent)},
+  {path:'constancias/:id',canActivate:[estudianteGuard],loadComponent:()=>import('./features/constancias/mis-constancias.component').then(m=>m.MisConstanciasComponent)},
   {path:'secretaria/constancias',canActivate:[secretariaGuard],loadComponent:()=>import('./features/constancias/constancias-secretaria.component').then(m=>m.ConstanciasSecretariaComponent)},
   {path:'secretaria/constancias/:id',canActivate:[secretariaGuard],loadComponent:()=>import('./features/constancias/constancias-secretaria.component').then(m=>m.ConstanciasSecretariaComponent)},
   {path:'comision/validaciones',canActivate:[comisionGuard],data:{secretaria:false},loadComponent:()=>import('./features/validacion/bandeja-validaciones.component').then(m=>m.BandejaValidacionesComponent)},
@@ -30,7 +32,7 @@ export const routes:Routes=[
   {path:'inicio',loadComponent:()=>import('./features/inicio/inicio.component').then(m=>m.InicioComponent)},
   ...[
    ['expedientes','Expedientes','Aquí se gestionarán solicitudes, requisitos, derivaciones y validaciones.'],
-   ['constancias','Constancias','Aquí se consultarán y descargarán las constancias emitidas.'],
+
    ['evaluaciones','Evaluación de informes','Aquí se gestionarán versiones, observaciones y conformidad.'],
    ['chat','Conversaciones','Chat privado por informe. Las observaciones formales se registrarán en Evaluación.'],
    ['revision-ia','Asistente de revisión','La IA sugerirá hallazgos sobre una versión específica. El docente conservará la decisión final.'],
