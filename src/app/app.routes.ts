@@ -7,6 +7,8 @@ import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'mis-solicitudes',canActivate:[estudianteGuard],loadComponent:()=>import('./features/seguimiento/mis-solicitudes.component').then(m=>m.MisSolicitudesComponent)},
+  {path:'mis-solicitudes/:id',canActivate:[estudianteGuard],loadComponent:()=>import('./features/seguimiento/mis-solicitudes.component').then(m=>m.MisSolicitudesComponent)},
   {path:'constancias',canActivate:[estudianteGuard],loadComponent:()=>import('./features/constancias/mis-constancias.component').then(m=>m.MisConstanciasComponent)},
   {path:'constancias/:id',canActivate:[estudianteGuard],loadComponent:()=>import('./features/constancias/mis-constancias.component').then(m=>m.MisConstanciasComponent)},
   {path:'secretaria/constancias',canActivate:[secretariaGuard],loadComponent:()=>import('./features/constancias/constancias-secretaria.component').then(m=>m.ConstanciasSecretariaComponent)},

@@ -211,3 +211,12 @@ cargo de su solicitud. Acceso por titular y Escuela, PDF íntegro y privado, sin
 alterar documentos, versiones o la emisión. Sin servicios ni almacenamiento nuevos.
 Detalle, pruebas e instrucciones de diagramas en backend docs/casos-de-uso/CU05/.
 TA_2 sin cambios. La descarga de estudiante indicada como pendiente en CU09 ya está implementada.
+
+
+### CU03 — Mis solicitudes y seguimiento
+
+El estudiante abre Expedientes → Mis solicitudes para consultar estado, revisión de
+requisitos, docente, observaciones comunicadas e historial administrativo y académico.
+Acceso por titular/Escuela; consultas sin mutaciones. Ruta /mis-solicitudes.
+Detalle y evidencia en backend docs/casos-de-uso/CU03/. Estado actualizado de todos
+los CU en backend docs/estado-casos-de-uso.md. Restan CU19 y CU20–CU22. TA_2 sin cambios.
