@@ -1,3 +1,4 @@
+import { VersionesInformeComponent } from '../subsanacion/versiones-informe.component';
 import { FormalizarObservacionesComponent } from './formalizar-observaciones.component';
 import { Component, Input, OnChanges, inject, signal } from '@angular/core';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -5,13 +6,13 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RevisionesService, DetalleRevisionInforme, estadoInforme } from './revisiones.service';
 import { EnviosService } from '../comision/envios.service';
-@Component({selector:'app-revision-informe',imports:[FormalizarObservacionesComponent,DatePipe,DecimalPipe,FormsModule],styleUrl:'../secretaria/secretaria.css',template:`
+@Component({selector:'app-revision-informe',imports:[VersionesInformeComponent,FormalizarObservacionesComponent,DatePipe,DecimalPipe,FormsModule],styleUrl:'../secretaria/secretaria.css',template:`
 <section class="review-panel"><h2>Revisión del informe</h2>
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
 @if(cargando()){<p role="status">Consultando revisión…</p>}@else if(detalle();as d){
-<span class="badge">{{estado(d.informe.estado)}}</span><h3>Versión entregada al docente · Versión 1</h3><p>{{d.informe.nombre}}</p>
-@if(!comision){<button type="button" class="secondary" (click)="descargarOriginal()" [disabled]="descargando()">Descargar informe original</button>}
-@if(d.revision;as r){<h3>Observaciones registradas</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{r.observaciones}}</p><p>Registradas el {{r.creadaEn|date:'dd/MM/yyyy HH:mm'}}. {{['OBSERVACIONES_FORMALIZADAS','OBSERVACIONES_COMUNICADAS','SUBSANACION_PRESENTADA'].includes(d.informe.estado)?'Formalizadas por la Comisión.':'Pendientes de formalización por la Comisión.'}}</p><p><strong>{{r.nombre}}</strong> · {{r.tamanio/1024|number:'1.0-1'}} KB</p><button type="button" class="secondary" (click)="descargarRevision()" [disabled]="descargando()">Descargar PDF de observaciones firmadas</button>@if(comision){<app-formalizar-observaciones [expedienteId]="referencia" [revisionId]="r.id" [versionId]="r.versionId" [estadoInforme]="d.informe.estado" (formalizada)="marcarFormalizada()" />}
+<span class="badge">{{estado(d.informe.estado)}}</span><h3>Versión entregada al docente · Versión {{d.informe.numeroVersion}}</h3><p>{{d.informe.nombre}}</p>
+@if(!comision){<button type="button" class="secondary" (click)="descargarOriginal()" [disabled]="descargando()">Descargar informe recibido</button>}
+@if(d.revision;as r){<h3>Observaciones registradas</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{r.observaciones}}</p><p>Registradas el {{r.creadaEn|date:'dd/MM/yyyy HH:mm'}}. {{['OBSERVACIONES_FORMALIZADAS','OBSERVACIONES_COMUNICADAS','SUBSANACION_PRESENTADA','SUBSANACION_EN_COMISION'].includes(d.informe.estado)?'Formalizadas por la Comisión.':'Pendientes de formalización por la Comisión.'}}</p><p><strong>{{r.nombre}}</strong> · {{r.tamanio/1024|number:'1.0-1'}} KB</p><button type="button" class="secondary" (click)="descargarRevision()" [disabled]="descargando()">Descargar PDF de observaciones firmadas</button>@if(comision){<app-formalizar-observaciones [expedienteId]="referencia" [revisionId]="r.id" [versionId]="r.versionId" [estadoInforme]="d.informe.estado" (formalizada)="marcarFormalizada()" />}
 }@else if(comision){<p>El docente todavía no ha registrado observaciones con su PDF firmado.</p>
 }@else if(d.informe.estado==='PENDIENTE_REVISION'){
 <p>Revisa el informe original y registra las observaciones. Adjunta un PDF con las observaciones y las firmas correspondientes; se conservará aparte del original.</p>
@@ -22,7 +23,7 @@ import { EnviosService } from '../comision/envios.service';
 <button type="submit" [disabled]="guardando()||!archivo()||!observaciones.trim()||!firmaDeclarada">{{guardando()?'Registrando revisión…':incierto()?'Reintentar la misma revisión':'Registrar observaciones'}}</button></form>
 }@else{<p>El informe no está pendiente de revisión en esta etapa.</p>}
 }
-<button type="button" class="secondary" (click)="cargar()" [disabled]="guardando()||cargando()">Actualizar revisión</button></section>
+<button type="button" class="secondary" (click)="cargar()" [disabled]="guardando()||cargando()">Actualizar revisión</button></section>@if(detalle();as d){<app-versiones-informe [expedienteId]="d.informe.expedienteId" [ambito]="comision?'comision':'docente'" />}
 `}) export class RevisionInformeComponent implements OnChanges {
  @Input({required:true}) referencia='';@Input() comision=false;
  private readonly api=inject(RevisionesService);private readonly envios=inject(EnviosService);private clave=crypto.randomUUID();

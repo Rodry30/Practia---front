@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';import { HttpClient } from '@angular/common/http';import { RuntimeConfigService } from '../../core/config/runtime-config.service';
-export type AmbitoVersiones='estudiante'|'secretaria';
+export type AmbitoVersiones='estudiante'|'secretaria'|'comision'|'docente';
 export interface VersionInforme {id:string;numero:number;nombre:string;tamanio:number;creadaEn:string;}
 export interface CargoSubsanacion {id:string;comunicacionId:string;versionObservadaId:string;version:VersionInforme;docenteId:string;docenteNombre:string;presentadaEn:string;comentario:string;}
 export interface ConsultaSubsanacion {comunicacionId:string;versionObservadaId:string;numeroVersionObservada:number;estado:string;docenteId:string;docenteNombre:string;puedeEnviar:boolean;subsanacion:CargoSubsanacion|null;}

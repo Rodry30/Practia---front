@@ -30,6 +30,7 @@ export class ShellComponent {
     {path:'/inicio',label:'Inicio',icon:'home'},
     ...(this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/requisitos',label:'Requisitos y formatos',icon:'book' as IconName},{path:'/solicitudes/nueva',label:'Presentar solicitud',icon:'upload' as IconName}]:[]), {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/expedientes':this.auth.session()?.rol==='COMISION'?'/comision/expedientes':'/expedientes',label:'Expedientes',icon:'folder'},
     ...(this.auth.session()?.rol==='SECRETARIA'?[{path:'/secretaria/observaciones',label:'Comunicar observaciones',icon:'bell' as IconName}]:this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/mis-observaciones',label:'Mis observaciones',icon:'bell' as IconName}]:[]),
+    ...(['SECRETARIA','COMISION'].includes(this.auth.session()?.rol||'')?[{path:this.auth.session()?.rol==='COMISION'?'/comision/subsanaciones':'/secretaria/subsanaciones',label:'Correcciones pendientes',icon:'folder' as IconName}]:[]),
     {path:'/constancias',label:'Constancias',icon:'certificate'}, {path:this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/evaluaciones',label:'Evaluaciones',icon:'review'},
     {path:'/chat',label:'Conversaciones',icon:'chat'}, {path:'/revision-ia',label:'Asistente de revisión',icon:'spark'},
     {path:'/notificaciones',label:'Notificaciones',icon:'bell'}
