@@ -33,6 +33,7 @@ export const routes:Routes=[
   {path:'secretaria/observaciones/:id',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
   {path:'mis-observaciones',canActivate:[estudianteGuard],data:{secretaria:false},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
   {path:'mis-observaciones/:id',canActivate:[estudianteGuard],data:{secretaria:false},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
+  {path:'revision-ia',canActivate:[docenteGuard],loadComponent:()=>import('./features/revision-ia/inicio-ia.component').then(m=>m.InicioIaComponent)},
   {path:'docente/informes/:id',canActivate:[docenteGuard],loadComponent:()=>import('./features/evaluacion/revisar-informe-page.component').then(m=>m.RevisarInformePageComponent)},
   {path:'docente/informes',canActivate:[docenteGuard],loadComponent:()=>import('./features/evaluacion/informes-docente.component').then(m=>m.InformesDocenteComponent)},
   {path:'comision/expedientes',canActivate:[comisionGuard],loadComponent:()=>import('./features/comision/expedientes.component').then(m=>m.ExpedientesComisionComponent)},
@@ -48,7 +49,7 @@ export const routes:Routes=[
 
    ['evaluaciones','Evaluación de informes','Aquí se gestionarán versiones, observaciones y conformidad.'],
 
-   ['revision-ia','Asistente de revisión','La IA sugerirá hallazgos sobre una versión específica. El docente conservará la decisión final.'],
+
    ['notificaciones','Notificaciones','Aquí se mostrarán avisos de asignaciones, mensajes, revisiones y constancias.']
   ].map(([path,title,description])=>({path,data:{title,description},loadComponent:()=>import('./shared/components/pendiente.component').then(m=>m.PendienteComponent)})),
   {path:'',pathMatch:'full',redirectTo:'inicio'}

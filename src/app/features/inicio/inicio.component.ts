@@ -22,5 +22,5 @@ export class InicioComponent {
  {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/expedientes':this.auth.session()?.rol==='COMISION'?'/comision/expedientes':this.auth.session()?.rol==='ESTUDIANTE'?'/mis-solicitudes':this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/expedientes',title:this.auth.session()?.rol==='DOCENTE'?'Informes recibidos':'Expedientes',description:this.auth.session()?.rol==='SECRETARIA'?'Revisa los requisitos de las solicitudes recibidas por tu Escuela.':'Tu solicitud, los requisitos y el seguimiento de tu trámite.',icon:'folder'},
  {path:this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/evaluaciones',title:'Evaluación de informes',description:'Versiones, observaciones y acompañamiento de tu docente.',icon:'review'},
  ...(['ESTUDIANTE','DOCENTE'].includes(this.auth.session()?.rol||'')?[{path:'/chat',title:'Conversaciones',description:'Coordina con el otro participante del informe de prácticas.',icon:'chat' as IconName}]:[]),
- {path:'/revision-ia',title:'Asistente de revisión',description:'Una ayuda para detectar hallazgos que valida tu docente.',icon:'spark'}];
+ ...(this.auth.session()?.rol==='DOCENTE'?[{path:'/revision-ia',title:'Asistente de revisión',description:'Solicita análisis por versión y selecciona las sugerencias que usarás.',icon:'spark' as IconName}]:[])];
 }

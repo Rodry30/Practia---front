@@ -9,7 +9,7 @@ export function estadoInforme(estado:string){return ({PENDIENTE_REVISION:'Pendie
  private readonly http=inject(HttpClient);private readonly config=inject(RuntimeConfigService);
  private ruta(id:string,comision:boolean){return `${this.config.apiBaseUrl}/api/evaluacion/${comision?'comision/expedientes':'docente/informes'}/${encodeURIComponent(id)}/revision`;}
  consultar(id:string,comision=false){return this.http.get<DetalleRevisionInforme>(this.ruta(id,comision));}
- registrar(id:string,datos:{revisionId:string;versionId:string;observaciones:string;firmaDeclarada:boolean},archivo:File){const form=new FormData();form.append('datos',new Blob([JSON.stringify(datos)],{type:'application/json'}));form.append('archivo',archivo,archivo.name);return this.http.post<{revision:RevisionInforme;nuevo:boolean}>(this.ruta(id,false),form);}
+ registrar(id:string,datos:{revisionId:string;versionId:string;observaciones:string;firmaDeclarada:boolean;incorporacionIaId?:string},archivo:File){const form=new FormData();form.append('datos',new Blob([JSON.stringify(datos)],{type:'application/json'}));form.append('archivo',archivo,archivo.name);return this.http.post<{revision:RevisionInforme;nuevo:boolean}>(this.ruta(id,false),form);}
  conformidad(id:string,datos:{revisionId:string;versionId:string;comentario:string;confirmada:boolean}){return this.http.post<{revision:RevisionInforme;nuevo:boolean}>(`${this.config.apiBaseUrl}/api/evaluacion/docente/informes/${encodeURIComponent(id)}/conformidad`,datos);}
  descargar(id:string,comision=false){return this.http.get(`${this.ruta(id,comision)}/archivo`,{responseType:'blob'});}
 }

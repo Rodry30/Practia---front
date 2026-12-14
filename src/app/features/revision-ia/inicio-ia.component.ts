@@ -1,0 +1,2 @@
+import { Component } from '@angular/core';import { InformesDocenteComponent } from '../evaluacion/informes-docente.component';
+@Component({selector:'app-inicio-ia',imports:[InformesDocenteComponent],template:`<section class="info-note"><div><strong>Asistente de revisión con IA</strong><p>Abre un informe recibido. En Revisión del informe encontrarás el análisis por versión, sus hallazgos y la opción de incorporarlos a tu borrador. La configuración de clave y modelo se realiza en el backend.</p></div></section><app-informes-docente />`}) export class InicioIaComponent {}
