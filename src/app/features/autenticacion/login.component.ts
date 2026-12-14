@@ -1,12 +1,12 @@
 import { Component, inject, signal, ElementRef, viewChild } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AuthService } from '../../core/auth/auth.service';
 import { IconComponent } from '../../shared/components/icon.component';
 
-@Component({selector:'app-login',imports:[FormsModule, IconComponent],template:`
+@Component({selector:'app-login',imports:[FormsModule, RouterLink, IconComponent],template:`
 <main class="login-shell">
   <section class="intro">
     <a class="brand" href="/login" aria-label="Practia, inicio"><span class="brand-mark"><app-icon name="practia" /></span>practia<span class="brand-dot">.</span></a>
@@ -35,7 +35,7 @@ import { IconComponent } from '../../shared/components/icon.component';
         <button class="login-submit" type="submit" [disabled]="loading()">@if(loading()){<span class="spinner" aria-hidden="true"></span> Ingresando…} @else { Ingresar a mi espacio <app-icon name="arrow" /> }</button>
         <span class="sr-only" role="status" aria-live="polite">{{loading() ? 'Verificando tus credenciales, espera un momento.' : ''}}</span>
       </form>
-      <div class="login-security"><app-icon name="lock" /><span>Acceso seguro según tu rol</span></div>
+      <p><a routerLink="/registro">Crear cuenta de estudiante</a></p><div class="login-security"><app-icon name="lock" /><span>Acceso seguro según tu rol</span></div>
     </section>
     <p class="login-caption">Tu próximo gran paso empieza aquí.</p>
   </div>
@@ -60,7 +60,7 @@ export class LoginComponent {
     }
     this.error.set(''); this.loading.set(true);
     this.auth.login(this.email,this.password).pipe(finalize(()=>this.loading.set(false))).subscribe({
-      next:()=>{if(this.auth.session()?.cambiarPassword){void this.router.navigateByUrl('/cambiar-clave');return;}const target=this.route.snapshot.queryParamMap.get('returnUrl')||'';void this.router.navigateByUrl(/^\/(?:admin\/usuarios|cambiar-clave|chat(?:\/[0-9a-f-]{36})?|mis-solicitudes(?:\/[0-9a-f-]{36})?|constancias(?:\/[0-9a-f-]{36})?|secretaria\/constancias(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(target)?target:this.auth.session()?.rol==='ADMINISTRADOR'?'/admin/usuarios':'/inicio');},
+      next:()=>{if(this.auth.session()?.cambiarPassword){void this.router.navigateByUrl('/cambiar-clave');return;}const target=this.route.snapshot.queryParamMap.get('returnUrl')||'';void this.router.navigateByUrl(/^\/(?:admin\/(?:usuarios|operar)|cambiar-clave|chat(?:\/[0-9a-f-]{36})?|mis-solicitudes(?:\/[0-9a-f-]{36})?|constancias(?:\/[0-9a-f-]{36})?|secretaria\/constancias(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(target)?target:this.auth.session()?.rol==='ADMINISTRADOR'?'/admin/usuarios':'/inicio');},
       error:(e:HttpErrorResponse)=>this.error.set(e.status===401 ? 'El correo o la contraseña no coinciden. Revisa tus datos e intenta de nuevo.' : e.status===429 ? 'Has realizado varios intentos. Espera un momento antes de volver a ingresar.' : e.status===403 ? 'Tu cuenta no tiene acceso. Consulta con el administrador de tu institución.' : 'No pudimos conectar con el servidor. Comprueba tu conexión e intenta nuevamente.')
     });
   }

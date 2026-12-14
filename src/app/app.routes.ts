@@ -7,8 +7,10 @@ import { comisionGuard } from './core/guards/comision.guard';
 import { secretariaGuard } from './core/guards/secretaria.guard';
 import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
+ {path:'registro',loadComponent:()=>import('./features/autenticacion/registro.component').then(m=>m.RegistroComponent)},
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],canActivateChild:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'admin/operar',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/operar.component').then(m=>m.OperarComponent)},
   {path:'admin/usuarios',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/usuarios.component').then(m=>m.UsuariosComponent)},
   {path:'cambiar-clave',loadComponent:()=>import('./features/usuarios/cambiar-clave.component').then(m=>m.CambiarClaveComponent)},
   {path:'chat',canActivate:[chatGuard],loadComponent:()=>import('./features/chat/chat.component').then(m=>m.ChatComponent)},

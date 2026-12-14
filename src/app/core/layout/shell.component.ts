@@ -15,6 +15,7 @@ import { SkeletonComponent } from '../../shared/components/skeleton.component';
   <div class="sidebar-bottom"><div class="sidebar-note"><app-icon name="book" /><strong>Un paso a la vez.</strong><p>Cada etapa te acerca a tu futuro profesional.</p></div><button class="secondary logout" (click)="auth.logout()"><app-icon name="logout" />Cerrar sesión</button><small>Practia · Portal académico</small></div>
 </aside>
 <div class="workspace"><header><span class="header-context">Prácticas preprofesionales <span class="header-divider">/</span> <strong>Mi espacio</strong></span><div class="user-profile"><span class="avatar">{{initials()}}</span><span><strong>{{auth.session()?.nombre}}</strong><small>{{auth.session()?.rol}}</small></span></div></header>
+@if(auth.modoAdministrador()){<div class="info-note" role="status"><p><strong>Modo Administrador.</strong> Operando como {{auth.session()?.nombre}} · {{auth.session()?.rol}}. Las intervenciones quedan auditadas.</p><button class="secondary" (click)="auth.volverAdministrador()">Volver al Administrador</button></div>}
 <main id="main-content" #mainContent tabindex="-1" [attr.aria-busy]="navigating()">
 @if(navigationError()){<div class="alert error-alert" role="alert"><app-icon name="alert" /><span>No pudimos abrir esa sección. Comprueba tu conexión y vuelve a seleccionarla en el menú.</span></div>}
 @if(navigating()){<app-skeleton />}
@@ -26,7 +27,7 @@ export class ShellComponent {
   readonly navigating=signal(false);
   readonly navigationError=signal(false);
   private readonly mainContent=viewChild<ElementRef<HTMLElement>>('mainContent');
-  readonly items: {path:string;label:string;icon:IconName}[]=this.auth.session()?.cambiarPassword?[{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:this.auth.session()?.rol==='ADMINISTRADOR'?[{path:'/admin/usuarios',label:'Gestionar usuarios',icon:'folder'},{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:[
+  get items(): {path:string;label:string;icon:IconName}[] {return this.auth.session()?.cambiarPassword?[{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:this.auth.session()?.rol==='ADMINISTRADOR'?[{path:'/admin/operar',label:'Operar en todos los casos',icon:'review'},{path:'/admin/usuarios',label:'Gestionar usuarios',icon:'folder'},{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:[
     {path:'/inicio',label:'Inicio',icon:'home'},
     ...(this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/requisitos',label:'Requisitos y formatos',icon:'book' as IconName},{path:'/solicitudes/nueva',label:'Presentar solicitud',icon:'upload' as IconName}]:[]), {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/expedientes':this.auth.session()?.rol==='COMISION'?'/comision/expedientes':this.auth.session()?.rol==='ESTUDIANTE'?'/mis-solicitudes':'/expedientes',label:'Expedientes',icon:'folder'},
     ...(this.auth.session()?.rol==='SECRETARIA'?[{path:'/secretaria/observaciones',label:'Comunicar observaciones',icon:'bell' as IconName}]:this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/mis-observaciones',label:'Mis observaciones',icon:'bell' as IconName}]:[]),
@@ -36,7 +37,7 @@ export class ShellComponent {
     ...(['ESTUDIANTE','DOCENTE'].includes(this.auth.session()?.rol||'')?[{path:'/chat',label:'Conversaciones',icon:'chat' as IconName}]:[]), {path:'/revision-ia',label:'Asistente de revisión',icon:'spark'},
     {path:'/notificaciones',label:'Notificaciones',icon:'bell'}
     ,{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}
-  ];
+  ];}
   constructor(){
     inject(Router).events.pipe(takeUntilDestroyed()).subscribe(event=>{
       if(event instanceof NavigationStart){this.navigationError.set(false);this.navigating.set(true);}
