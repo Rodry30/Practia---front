@@ -1,3 +1,5 @@
+> Actualización: se retiró RQ-04 Guía de la Comisión. Los envíos nuevos requieren cinco PDF (RQ-01/02/03/05/06). La documentación y evidencia originales de seis se conservan a continuación como historial.
+
 # CU02 — Presentar solicitud de constancia (incluye CU17)
 
 Implementado el 13/12/2026 en BC-02 Expedientes y Constancias.

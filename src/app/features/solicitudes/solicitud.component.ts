@@ -10,7 +10,7 @@ import { SkeletonComponent } from '../../shared/components/skeleton.component';
 import { RequisitosService, Requisito } from '../requisitos/requisitos.service';
 import { SolicitudesService, PoliticaPresentacion, SolicitudRecibida, DocumentoRecibido } from './solicitudes.service';
 @Component({selector:'app-solicitud',imports:[FormsModule,RouterLink,DatePipe,DecimalPipe,IconComponent,SkeletonComponent],styleUrl:'./solicitud.component.css',template:`
-<div class="page-heading"><div><p class="eyebrow">EXPEDIENTES Y CONSTANCIAS</p><h1>{{recibo()?'Solicitud recibida':'Presentar solicitud'}}<span class="blue-text">.</span></h1><p class="muted">{{recibo()?'Conserva el número de recepción de tu trámite.':'Prepara los seis requisitos y envía tu expediente a revisión.'}}</p></div><a class="secondary button" routerLink="/requisitos"><app-icon name="book" />Ver requisitos</a></div>
+<div class="page-heading"><div><p class="eyebrow">EXPEDIENTES Y CONSTANCIAS</p><h1>{{recibo()?'Solicitud recibida':'Presentar solicitud'}}<span class="blue-text">.</span></h1><p class="muted">{{recibo()?'Conserva el número de recepción de tu trámite.':'Prepara los requisitos vigentes y envía tu expediente a revisión.'}}</p></div><a class="secondary button" routerLink="/requisitos"><app-icon name="book" />Ver requisitos</a></div>
 @if(cargando()){<app-skeleton />}
 @if(error()){<div class="alert error-alert" role="alert"><app-icon name="alert" /><span>{{error()}}</span></div>}
 @if(!cargando() && !politica() && !recibo()){<button class="secondary" (click)="abrir()">Reintentar consulta</button>}
@@ -45,7 +45,7 @@ export class SolicitudComponent {
  seleccionados(){return Object.keys(this.archivos()).length;}
  seleccionar(tipo:string,event:Event){const input=event.target as HTMLInputElement;const file=input.files?.[0];const next={...this.archivos()};delete next[tipo];this.error.set('');if(file){if(!file.name.toLowerCase().endsWith('.pdf')||file.size===0||file.size>10*1024*1024){input.value='';this.error.set('Selecciona un PDF con contenido y de hasta 10 MB.');}else next[tipo]=file;}this.archivos.set(next);}
  enviar(){if(this.enviando()||!this.politica())return;this.error.set('');const p=this.politica()!;
-  if(!this.asunto.trim()||!this.declaracion||p.tiposRequeridos.some(t=>!this.archivos()[t])){this.error.set('Completa el asunto, adjunta los seis requisitos y confirma la declaración.');return;}
+  if(!this.asunto.trim()||!this.declaracion||p.tiposRequeridos.some(t=>!this.archivos()[t])){this.error.set('Completa el asunto, adjunta los requisitos vigentes y confirma la declaración.');return;}
   const files=p.tiposRequeridos.map(t=>this.archivos()[t]);if(files.reduce((s,f)=>s+f.size,0)>50*1024*1024){this.error.set('Los documentos suman más de 50 MB. Reduce su tamaño antes de enviarlos.');return;}
   this.enviando.set(true);this.api.presentar({claveEnvio:this.clave,asunto:this.asunto.trim(),declaracion:this.declaracion,politicaVersion:p.version,tipos:p.tiposRequeridos},files).subscribe({next:r=>{this.enviando.set(false);this.envioIncierto.set(false);this.recibo.set(r);this.archivos.set({});void this.router.navigate(['/solicitudes',r.id]);},error:(e:HttpErrorResponse)=>{this.enviando.set(false);this.envioIncierto.set(e.status===0||e.status>=500||e.error?.codigo==='CLAVE_REUTILIZADA');this.error.set(this.mensaje(e));}});
  }
