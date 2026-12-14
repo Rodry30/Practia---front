@@ -33,7 +33,7 @@ export class ShellComponent {
     ...(['SECRETARIA','COMISION'].includes(this.auth.session()?.rol||'')?[{path:this.auth.session()?.rol==='COMISION'?'/comision/subsanaciones':'/secretaria/subsanaciones',label:'Correcciones pendientes',icon:'folder' as IconName}]:[]),
     ...(['SECRETARIA','COMISION'].includes(this.auth.session()?.rol||'')?[{path:this.auth.session()?.rol==='COMISION'?'/comision/validaciones':'/secretaria/validaciones',label:this.auth.session()?.rol==='COMISION'?'Validar informes':'Informes validados',icon:'review' as IconName}]:[]),
     {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/constancias':'/constancias',label:'Constancias',icon:'certificate'}, {path:this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/evaluaciones',label:'Evaluaciones',icon:'review'},
-    {path:'/chat',label:'Conversaciones',icon:'chat'}, {path:'/revision-ia',label:'Asistente de revisión',icon:'spark'},
+    ...(['ESTUDIANTE','DOCENTE'].includes(this.auth.session()?.rol||'')?[{path:'/chat',label:'Conversaciones',icon:'chat' as IconName}]:[]), {path:'/revision-ia',label:'Asistente de revisión',icon:'spark'},
     {path:'/notificaciones',label:'Notificaciones',icon:'bell'}
   ];
   constructor(){

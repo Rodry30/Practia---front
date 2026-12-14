@@ -13,7 +13,7 @@ type Detalle=Resultado<ReturnType<SeguimientoService['detalle']>>;
 @if(cargando()){<app-skeleton />}
 @if(detalle();as d){
 <section class="review-panel"><span class="badge">{{etapa()}}</span><h2>{{d.solicitud.numero}}</h2><p>{{d.solicitud.asunto}}</p><p>Presentada el {{d.solicitud.presentadoEn|date:'dd/MM/yyyy HH:mm'}}</p>
-@if(d.academico.datos;as a){<p>Docente asignado: {{a.docenteNombre}}</p>}
+@if(d.academico.datos;as a){<p>Docente asignado: {{a.docenteNombre}}</p>@if(a.estado!=='DOCENTE_ASIGNADO'){<a class="button secondary" [routerLink]="['/chat',d.solicitud.id]">Conversar con mi docente</a>}}
 @if(d.academico.error){<p role="status">No pudimos actualizar la etapa académica. Se muestra el estado administrativo; vuelve a actualizar.</p>}
 <div class="actions"><a class="button secondary" [routerLink]="['/solicitudes',d.solicitud.id]">Ver cargo y documentos originales</a>@if(d.solicitud.estado==='CONSTANCIA_EMITIDA'){<a class="button" [routerLink]="['/constancias',d.solicitud.id]">Descargar constancia</a>}</div></section>
 @if(d.solicitud.revision;as r){<section class="review-panel"><h2>Revisión de requisitos</h2><p>{{r.resultado==='CONFORME'?'Todos los requisitos fueron declarados conformes.':'Secretaría rechazó requisitos de la solicitud. Consulta los motivos.'}}</p>@for(item of r.items;track item.documentoId){<article class="inbox-row"><div><strong>{{item.tipo}} · {{item.conforme?'Conforme':'No conforme'}}</strong>@if(item.observacion){<p class="nota">{{item.observacion}}</p>}</div></article>}</section>}

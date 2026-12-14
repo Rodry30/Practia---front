@@ -1,3 +1,4 @@
+import { chatGuard } from './core/guards/chat.guard';
 import { docenteGuard } from './core/guards/docente.guard';
 import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
@@ -7,6 +8,8 @@ import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'chat',canActivate:[chatGuard],loadComponent:()=>import('./features/chat/chat.component').then(m=>m.ChatComponent)},
+  {path:'chat/:id',canActivate:[chatGuard],loadComponent:()=>import('./features/chat/chat.component').then(m=>m.ChatComponent)},
   {path:'mis-solicitudes',canActivate:[estudianteGuard],loadComponent:()=>import('./features/seguimiento/mis-solicitudes.component').then(m=>m.MisSolicitudesComponent)},
   {path:'mis-solicitudes/:id',canActivate:[estudianteGuard],loadComponent:()=>import('./features/seguimiento/mis-solicitudes.component').then(m=>m.MisSolicitudesComponent)},
   {path:'constancias',canActivate:[estudianteGuard],loadComponent:()=>import('./features/constancias/mis-constancias.component').then(m=>m.MisConstanciasComponent)},
@@ -36,7 +39,7 @@ export const routes:Routes=[
    ['expedientes','Expedientes','Aquí se gestionarán solicitudes, requisitos, derivaciones y validaciones.'],
 
    ['evaluaciones','Evaluación de informes','Aquí se gestionarán versiones, observaciones y conformidad.'],
-   ['chat','Conversaciones','Chat privado por informe. Las observaciones formales se registrarán en Evaluación.'],
+
    ['revision-ia','Asistente de revisión','La IA sugerirá hallazgos sobre una versión específica. El docente conservará la decisión final.'],
    ['notificaciones','Notificaciones','Aquí se mostrarán avisos de asignaciones, mensajes, revisiones y constancias.']
   ].map(([path,title,description])=>({path,data:{title,description},loadComponent:()=>import('./shared/components/pendiente.component').then(m=>m.PendienteComponent)})),

@@ -220,3 +220,13 @@ requisitos, docente, observaciones comunicadas e historial administrativo y acad
 Acceso por titular/Escuela; consultas sin mutaciones. Ruta /mis-solicitudes.
 Detalle y evidencia en backend docs/casos-de-uso/CU03/. Estado actualizado de todos
 los CU en backend docs/estado-casos-de-uso.md. Restan CU19 y CU20–CU22. TA_2 sin cambios.
+
+
+### CU19 — Chat privado sobre el informe
+
+Estudiante y docente asignado pueden intercambiar texto desde Conversaciones (/chat)
+después del envío CU11. Historial con anteriores/novedades, actualización periódica
+cada 8 segundos en pantalla visible y reintentos sin duplicar mensajes. Solo participantes
+de la misma Escuela; las observaciones formales se mantienen en Revisión. Texto en
+PostgreSQL BC03, sin archivos nuevos. Detalle y evidencia: backend docs/casos-de-uso/CU19/.
+Diagramas registrados para después; TA_2 sin cambios. Quedan CU20–CU22 y notificaciones.
