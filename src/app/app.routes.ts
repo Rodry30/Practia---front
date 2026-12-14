@@ -1,3 +1,5 @@
+import { inject } from '@angular/core';
+import { AuthService } from './core/auth/auth.service';
 import { adminGuard } from './core/guards/admin.guard';
 import { chatGuard } from './core/guards/chat.guard';
 import { docenteGuard } from './core/guards/docente.guard';
@@ -10,6 +12,7 @@ export const routes:Routes=[
  {path:'registro',loadComponent:()=>import('./features/autenticacion/registro.component').then(m=>m.RegistroComponent)},
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],canActivateChild:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'expedientes',pathMatch:'full',redirectTo:()=>({DOCENTE:'/docente/informes',ESTUDIANTE:'/mis-solicitudes',COMISION:'/comision/expedientes',SECRETARIA:'/secretaria/expedientes',ADMINISTRADOR:'/admin/operar'} as Record<string,string>)[inject(AuthService).session()?.rol||'']||'/inicio'},
   {path:'admin/operar',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/operar.component').then(m=>m.OperarComponent)},
   {path:'admin/usuarios',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/usuarios.component').then(m=>m.UsuariosComponent)},
   {path:'cambiar-clave',loadComponent:()=>import('./features/usuarios/cambiar-clave.component').then(m=>m.CambiarClaveComponent)},
@@ -41,7 +44,7 @@ export const routes:Routes=[
   {path:'requisitos',canActivate:[estudianteGuard],loadComponent:()=>import('./features/requisitos/requisitos.component').then(m=>m.RequisitosComponent)},
   {path:'inicio',loadComponent:()=>import('./features/inicio/inicio.component').then(m=>m.InicioComponent)},
   ...[
-   ['expedientes','Expedientes','Aquí se gestionarán solicitudes, requisitos, derivaciones y validaciones.'],
+
 
    ['evaluaciones','Evaluación de informes','Aquí se gestionarán versiones, observaciones y conformidad.'],
 

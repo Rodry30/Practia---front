@@ -10,6 +10,7 @@ import { EnviosService, EnvioInforme, FuenteInforme } from './envios.service';
 @if(cargando()){<p role="status">Consultando envío…</p>}@else if(envio();as e){
 <span class="badge">Informe enviado · {{estado(e.estado)}}</span><p><strong>{{e.nombre}}</strong></p><p>Primera versión enviada el {{e.enviadoEn|date:'dd/MM/yyyy HH:mm'}}. Ya está disponible en la bandeja del docente asignado.</p><app-revision-informe [referencia]="expedienteId" [comision]="true" />
 }@else if(fuente();as f){
+<div class="info-note" role="status"><p><strong>Pendiente de envío al docente.</strong> La asignación ya está registrada. Completa el envío con el botón de abajo para que el informe aparezca en su bandeja de Informes recibidos.</p></div>
 <p>Se enviará al docente asignado el primer entregable del informe de prácticas en PDF que presentó el estudiante. Se conservará el archivo original del expediente.</p><p><strong>{{f.nombre}}</strong> · {{f.tamanio/1024|number:'1.0-1'}} KB</p>
 @if(incierto()){<p role="status">No se confirmó la respuesta. Reintenta el mismo envío o actualiza para comprobar su registro.</p>}
 <button type="button" (click)="enviar()" [disabled]="guardando()">{{guardando()?'Enviando informe…':incierto()?'Reintentar el mismo envío':'Enviar informe al docente'}}</button>
