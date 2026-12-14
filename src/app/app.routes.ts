@@ -1,3 +1,4 @@
+import { adminGuard } from './core/guards/admin.guard';
 import { chatGuard } from './core/guards/chat.guard';
 import { docenteGuard } from './core/guards/docente.guard';
 import { Routes } from '@angular/router';
@@ -7,7 +8,9 @@ import { secretariaGuard } from './core/guards/secretaria.guard';
 import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
- {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+ {path:'',canActivate:[authGuard],canActivateChild:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'admin/usuarios',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/usuarios.component').then(m=>m.UsuariosComponent)},
+  {path:'cambiar-clave',loadComponent:()=>import('./features/usuarios/cambiar-clave.component').then(m=>m.CambiarClaveComponent)},
   {path:'chat',canActivate:[chatGuard],loadComponent:()=>import('./features/chat/chat.component').then(m=>m.ChatComponent)},
   {path:'chat/:id',canActivate:[chatGuard],loadComponent:()=>import('./features/chat/chat.component').then(m=>m.ChatComponent)},
   {path:'mis-solicitudes',canActivate:[estudianteGuard],loadComponent:()=>import('./features/seguimiento/mis-solicitudes.component').then(m=>m.MisSolicitudesComponent)},

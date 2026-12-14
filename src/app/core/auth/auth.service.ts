@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
 import { RuntimeConfigService } from '../config/runtime-config.service';
-export interface LoginResponse {accessToken:string;tokenType:string;expiresIn:number;nombre:string;rol:string;}
+export interface LoginResponse {accessToken:string;tokenType:string;expiresIn:number;nombre:string;rol:string;cambiarPassword?:boolean;}
 @Injectable({providedIn:'root'})
 export class AuthService {
   private readonly http=inject(HttpClient);
@@ -21,5 +21,5 @@ export class AuthService {
     }));
   }
   token():string|null {return Date.now()<this.expiresAt ? this.session()?.accessToken??null : null;}
-  logout():void {if(this.timer) clearTimeout(this.timer);this.expiresAt=0;this.session.set(null);void this.router.navigateByUrl('/login');}
+  logout(passwordChanged=false):void {if(this.timer) clearTimeout(this.timer);this.expiresAt=0;this.session.set(null);void this.router.navigate(['/login'],{queryParams:passwordChanged?{claveActualizada:1}:{}});}
 }

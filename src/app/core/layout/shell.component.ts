@@ -26,7 +26,7 @@ export class ShellComponent {
   readonly navigating=signal(false);
   readonly navigationError=signal(false);
   private readonly mainContent=viewChild<ElementRef<HTMLElement>>('mainContent');
-  readonly items: {path:string;label:string;icon:IconName}[]=[
+  readonly items: {path:string;label:string;icon:IconName}[]=this.auth.session()?.cambiarPassword?[{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:this.auth.session()?.rol==='ADMINISTRADOR'?[{path:'/admin/usuarios',label:'Gestionar usuarios',icon:'folder'},{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:[
     {path:'/inicio',label:'Inicio',icon:'home'},
     ...(this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/requisitos',label:'Requisitos y formatos',icon:'book' as IconName},{path:'/solicitudes/nueva',label:'Presentar solicitud',icon:'upload' as IconName}]:[]), {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/expedientes':this.auth.session()?.rol==='COMISION'?'/comision/expedientes':this.auth.session()?.rol==='ESTUDIANTE'?'/mis-solicitudes':'/expedientes',label:'Expedientes',icon:'folder'},
     ...(this.auth.session()?.rol==='SECRETARIA'?[{path:'/secretaria/observaciones',label:'Comunicar observaciones',icon:'bell' as IconName}]:this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/mis-observaciones',label:'Mis observaciones',icon:'bell' as IconName}]:[]),
@@ -35,6 +35,7 @@ export class ShellComponent {
     {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/constancias':'/constancias',label:'Constancias',icon:'certificate'}, {path:this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/evaluaciones',label:'Evaluaciones',icon:'review'},
     ...(['ESTUDIANTE','DOCENTE'].includes(this.auth.session()?.rol||'')?[{path:'/chat',label:'Conversaciones',icon:'chat' as IconName}]:[]), {path:'/revision-ia',label:'Asistente de revisión',icon:'spark'},
     {path:'/notificaciones',label:'Notificaciones',icon:'bell'}
+    ,{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}
   ];
   constructor(){
     inject(Router).events.pipe(takeUntilDestroyed()).subscribe(event=>{

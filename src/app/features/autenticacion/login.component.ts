@@ -23,7 +23,7 @@ import { IconComponent } from '../../shared/components/icon.component';
   <div class="login-card-wrap"><span class="decor decor-cyan" aria-hidden="true"></span><span class="decor decor-pink" aria-hidden="true"></span>
     <section class="login-card" aria-labelledby="login-title">
       <span class="welcome-icon"><app-icon name="practia" /></span>
-      <p class="eyebrow">QUÉ BUENO TENERTE AQUÍ</p><h2 id="login-title">Inicia sesión</h2><p class="muted">Ingresa a tu espacio y continúa avanzando.</p>
+      @if(claveActualizada){<p role="status">Contraseña actualizada. Vuelve a ingresar.</p>}<p class="eyebrow">QUÉ BUENO TENERTE AQUÍ</p><h2 id="login-title">Inicia sesión</h2><p class="muted">Ingresa a tu espacio y continúa avanzando.</p>
       <form (ngSubmit)="submit(form)" #form="ngForm" novalidate [attr.aria-busy]="loading()">
         <label for="email">Correo electrónico</label>
         <div class="input-wrap" [class.invalid]="emailField.invalid && (emailField.touched || form.submitted)"><app-icon name="mail" /><input #emailInput #emailField="ngModel" id="email" name="email" type="email" [(ngModel)]="email" (ngModelChange)="error.set('')" required email autocomplete="username" placeholder="tu.correo@universidad.edu.pe" [readOnly]="loading()" [attr.aria-invalid]="emailField.invalid && (emailField.touched || form.submitted)" aria-describedby="email-help"></div>
@@ -47,6 +47,7 @@ export class LoginComponent {
   private readonly route=inject(ActivatedRoute);
   private readonly emailInput=viewChild<ElementRef<HTMLInputElement>>('emailInput');
   private readonly passwordInput=viewChild<ElementRef<HTMLInputElement>>('passwordInput');
+  readonly claveActualizada=this.route.snapshot.queryParamMap.has('claveActualizada');
   email=''; password='';
   readonly error=signal(''); readonly loading=signal(false); readonly showPassword=signal(false);
   submit(form:NgForm):void {
@@ -59,7 +60,7 @@ export class LoginComponent {
     }
     this.error.set(''); this.loading.set(true);
     this.auth.login(this.email,this.password).pipe(finalize(()=>this.loading.set(false))).subscribe({
-      next:()=>{const target=this.route.snapshot.queryParamMap.get('returnUrl')||'';void this.router.navigateByUrl(/^\/(?:chat(?:\/[0-9a-f-]{36})?|mis-solicitudes(?:\/[0-9a-f-]{36})?|constancias(?:\/[0-9a-f-]{36})?|secretaria\/constancias(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(target)?target:'/inicio');},
+      next:()=>{if(this.auth.session()?.cambiarPassword){void this.router.navigateByUrl('/cambiar-clave');return;}const target=this.route.snapshot.queryParamMap.get('returnUrl')||'';void this.router.navigateByUrl(/^\/(?:admin\/usuarios|cambiar-clave|chat(?:\/[0-9a-f-]{36})?|mis-solicitudes(?:\/[0-9a-f-]{36})?|constancias(?:\/[0-9a-f-]{36})?|secretaria\/constancias(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(target)?target:this.auth.session()?.rol==='ADMINISTRADOR'?'/admin/usuarios':'/inicio');},
       error:(e:HttpErrorResponse)=>this.error.set(e.status===401 ? 'El correo o la contraseña no coinciden. Revisa tus datos e intenta de nuevo.' : e.status===429 ? 'Has realizado varios intentos. Espera un momento antes de volver a ingresar.' : e.status===403 ? 'Tu cuenta no tiene acceso. Consulta con el administrador de tu institución.' : 'No pudimos conectar con el servidor. Comprueba tu conexión e intenta nuevamente.')
     });
   }
