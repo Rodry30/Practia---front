@@ -7,6 +7,8 @@ import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'secretaria/constancias',canActivate:[secretariaGuard],loadComponent:()=>import('./features/constancias/constancias-secretaria.component').then(m=>m.ConstanciasSecretariaComponent)},
+  {path:'secretaria/constancias/:id',canActivate:[secretariaGuard],loadComponent:()=>import('./features/constancias/constancias-secretaria.component').then(m=>m.ConstanciasSecretariaComponent)},
   {path:'comision/validaciones',canActivate:[comisionGuard],data:{secretaria:false},loadComponent:()=>import('./features/validacion/bandeja-validaciones.component').then(m=>m.BandejaValidacionesComponent)},
   {path:'secretaria/validaciones',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/validacion/bandeja-validaciones.component').then(m=>m.BandejaValidacionesComponent)},
   {path:'secretaria/validaciones/:id',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/validacion/bandeja-validaciones.component').then(m=>m.BandejaValidacionesComponent)},

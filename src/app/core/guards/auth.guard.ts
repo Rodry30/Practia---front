@@ -5,5 +5,5 @@ export const authGuard:CanActivateFn=(_route,state)=>{
  if(inject(AuthService).token())return true;
  const router=inject(Router);
  // Solo conservar destinos internos de solicitud y revisión; nunca redirigir a destinos externos.
- return /^\/(?:(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(state.url) ? router.createUrlTree(['/login'],{queryParams:{returnUrl:state.url}}) : router.createUrlTree(['/login']);
+ return /^\/(?:secretaria\/constancias(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(state.url) ? router.createUrlTree(['/login'],{queryParams:{returnUrl:state.url}}) : router.createUrlTree(['/login']);
 };

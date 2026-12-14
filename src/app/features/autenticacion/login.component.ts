@@ -59,7 +59,7 @@ export class LoginComponent {
     }
     this.error.set(''); this.loading.set(true);
     this.auth.login(this.email,this.password).pipe(finalize(()=>this.loading.set(false))).subscribe({
-      next:()=>{const target=this.route.snapshot.queryParamMap.get('returnUrl')||'';void this.router.navigateByUrl(/^\/(?:(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(target)?target:'/inicio');},
+      next:()=>{const target=this.route.snapshot.queryParamMap.get('returnUrl')||'';void this.router.navigateByUrl(/^\/(?:secretaria\/constancias(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/validaciones(?:\/[0-9a-f-]{36})?|(?:secretaria|comision)\/subsanaciones|mis-observaciones(?:\/[0-9a-f-]{36})?|secretaria\/observaciones(?:\/[0-9a-f-]{36})?|docente\/informes(?:\/[0-9a-f-]{36})?|solicitudes\/(?:nueva|[0-9a-f-]{36})|(?:secretaria|comision)\/expedientes(?:\/[0-9a-f-]{36})?)$/.test(target)?target:'/inicio');},
       error:(e:HttpErrorResponse)=>this.error.set(e.status===401 ? 'El correo o la contraseña no coinciden. Revisa tus datos e intenta de nuevo.' : e.status===429 ? 'Has realizado varios intentos. Espera un momento antes de volver a ingresar.' : e.status===403 ? 'Tu cuenta no tiene acceso. Consulta con el administrador de tu institución.' : 'No pudimos conectar con el servidor. Comprueba tu conexión e intenta nuevamente.')
     });
   }
