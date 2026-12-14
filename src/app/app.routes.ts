@@ -7,6 +7,9 @@ import { estudianteGuard } from './core/guards/estudiante.guard';
 export const routes:Routes=[
  {path:'login',loadComponent:()=>import('./features/autenticacion/login.component').then(m=>m.LoginComponent)},
  {path:'',canActivate:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
+  {path:'comision/validaciones',canActivate:[comisionGuard],data:{secretaria:false},loadComponent:()=>import('./features/validacion/bandeja-validaciones.component').then(m=>m.BandejaValidacionesComponent)},
+  {path:'secretaria/validaciones',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/validacion/bandeja-validaciones.component').then(m=>m.BandejaValidacionesComponent)},
+  {path:'secretaria/validaciones/:id',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/validacion/bandeja-validaciones.component').then(m=>m.BandejaValidacionesComponent)},
   {path:'secretaria/subsanaciones',canActivate:[secretariaGuard],data:{docente:false},loadComponent:()=>import('./features/subsanacion/bandeja-subsanaciones.component').then(m=>m.BandejaSubsanacionesComponent)},
   {path:'comision/subsanaciones',canActivate:[comisionGuard],data:{docente:true},loadComponent:()=>import('./features/subsanacion/bandeja-subsanaciones.component').then(m=>m.BandejaSubsanacionesComponent)},
   {path:'secretaria/observaciones',canActivate:[secretariaGuard],data:{secretaria:true},loadComponent:()=>import('./features/observaciones/observaciones.component').then(m=>m.ObservacionesComponent)},
