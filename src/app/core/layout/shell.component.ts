@@ -2,7 +2,8 @@ import { Component, inject, signal, ElementRef, viewChild } from '@angular/core'
 import { NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../auth/auth.service';
-import { IconComponent, IconName } from '../../shared/components/icon.component';
+import { IconComponent } from '../../shared/components/icon.component';
+import { navigationLinks } from './role-navigation';
 import { SkeletonComponent } from '../../shared/components/skeleton.component';
 
 @Component({selector:'app-shell',imports:[RouterLink,RouterLinkActive,RouterOutlet,IconComponent,SkeletonComponent],template:`
@@ -27,17 +28,7 @@ export class ShellComponent {
   readonly navigating=signal(false);
   readonly navigationError=signal(false);
   private readonly mainContent=viewChild<ElementRef<HTMLElement>>('mainContent');
-  get items(): {path:string;label:string;icon:IconName}[] {return this.auth.session()?.cambiarPassword?[{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:this.auth.session()?.rol==='ADMINISTRADOR'?[{path:'/admin/operar',label:'Operar en todos los casos',icon:'review'},{path:'/admin/usuarios',label:'Gestionar usuarios',icon:'folder'},{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}]:[
-    {path:'/inicio',label:'Inicio',icon:'home'},
-    ...(this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/requisitos',label:'Requisitos y formatos',icon:'book' as IconName},{path:'/solicitudes/nueva',label:'Presentar solicitud',icon:'upload' as IconName}]:[]), {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/expedientes':this.auth.session()?.rol==='COMISION'?'/comision/expedientes':this.auth.session()?.rol==='ESTUDIANTE'?'/mis-solicitudes':this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/expedientes',label:this.auth.session()?.rol==='DOCENTE'?'Informes recibidos':'Expedientes',icon:'folder'},
-    ...(this.auth.session()?.rol==='SECRETARIA'?[{path:'/secretaria/observaciones',label:'Comunicar observaciones',icon:'bell' as IconName}]:this.auth.session()?.rol==='ESTUDIANTE'?[{path:'/mis-observaciones',label:'Mis observaciones',icon:'bell' as IconName}]:[]),
-    ...(['SECRETARIA','COMISION'].includes(this.auth.session()?.rol||'')?[{path:this.auth.session()?.rol==='COMISION'?'/comision/subsanaciones':'/secretaria/subsanaciones',label:'Correcciones pendientes',icon:'folder' as IconName}]:[]),
-    ...(['SECRETARIA','COMISION'].includes(this.auth.session()?.rol||'')?[{path:this.auth.session()?.rol==='COMISION'?'/comision/validaciones':'/secretaria/validaciones',label:this.auth.session()?.rol==='COMISION'?'Validar informes':'Informes validados',icon:'review' as IconName}]:[]),
-    {path:this.auth.session()?.rol==='SECRETARIA'?'/secretaria/constancias':'/constancias',label:'Constancias',icon:'certificate'}, {path:this.auth.session()?.rol==='DOCENTE'?'/docente/informes':'/evaluaciones',label:'Evaluaciones',icon:'review'},
-    ...(['ESTUDIANTE','DOCENTE'].includes(this.auth.session()?.rol||'')?[{path:'/chat',label:'Conversaciones',icon:'chat' as IconName}]:[]), ...(this.auth.session()?.rol==='DOCENTE'?[{path:'/revision-ia',label:'Asistente de revisión',icon:'spark' as IconName}]:[]),
-    {path:'/notificaciones',label:'Notificaciones',icon:'bell'}
-    ,{path:'/cambiar-clave',label:'Cambiar contraseña',icon:'lock'}
-  ];}
+  get items() { return navigationLinks(this.auth.session()?.rol, !!this.auth.session()?.cambiarPassword); }
   constructor(){
     inject(Router).events.pipe(takeUntilDestroyed()).subscribe(event=>{
       if(event instanceof NavigationStart){this.navigationError.set(false);this.navigating.set(true);}

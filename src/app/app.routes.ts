@@ -43,11 +43,12 @@ export const routes:Routes=[
   {path:'solicitudes/nueva',canActivate:[estudianteGuard],loadComponent:()=>import('./features/solicitudes/solicitud.component').then(m=>m.SolicitudComponent)},
   {path:'solicitudes/:id',canActivate:[estudianteGuard],loadComponent:()=>import('./features/solicitudes/solicitud.component').then(m=>m.SolicitudComponent)},
   {path:'requisitos',canActivate:[estudianteGuard],loadComponent:()=>import('./features/requisitos/requisitos.component').then(m=>m.RequisitosComponent)},
+  {path:'evaluaciones',pathMatch:'full',redirectTo:()=>({DOCENTE:'/docente/informes',COMISION:'/comision/expedientes',ADMINISTRADOR:'/admin/operar'} as Record<string,string>)[inject(AuthService).session()?.rol||'']||'/inicio'},
   {path:'inicio',loadComponent:()=>import('./features/inicio/inicio.component').then(m=>m.InicioComponent)},
   ...[
 
 
-   ['evaluaciones','Evaluación de informes','Aquí se gestionarán versiones, observaciones y conformidad.'],
+
 
 
    ['notificaciones','Notificaciones','Aquí se mostrarán avisos de asignaciones, mensajes, revisiones y constancias.']
