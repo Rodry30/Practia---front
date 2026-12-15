@@ -36,7 +36,8 @@ const links: Readonly<Record<string, readonly WorkspaceLink[]>> = {
   ],
   ADMINISTRADOR: [
     {path:'/admin/operar',label:'Operar en todos los casos',description:'Selecciona un usuario y Escuela para operar con sus funciones y auditoría de Administrador.',icon:'review'},
-    {path:'/admin/usuarios',label:'Gestionar usuarios',description:'Administra las cuentas del personal de todas las Escuelas.',icon:'folder'}
+    {path:'/admin/escuelas',label:'Gestionar Escuelas',description:'Registra Escuelas y administra su disponibilidad para nuevas cuentas.',icon:'book'},
+    {path:'/admin/usuarios',label:'Gestionar usuarios',description:'Administra las cuentas de estudiantes y personal, su Escuela y habilitación.',icon:'folder'}
   ]
 };
 

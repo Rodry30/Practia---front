@@ -8,7 +8,7 @@ const expected = {
   ESTUDIANTE: ['/requisitos','/solicitudes/nueva','/mis-solicitudes','/mis-observaciones','/constancias','/chat'],
   SECRETARIA: ['/secretaria/expedientes','/secretaria/observaciones','/secretaria/subsanaciones','/secretaria/validaciones','/secretaria/constancias'],
   COMISION: ['/comision/expedientes','/comision/subsanaciones','/comision/validaciones'],
-  ADMINISTRADOR: ['/admin/operar','/admin/usuarios']
+  ADMINISTRADOR: ['/admin/operar','/admin/escuelas','/admin/usuarios']
 };
 for (const [role,paths] of Object.entries(expected)) {
   assert.deepEqual(workspaceLinks(role).map(x=>x.path),[...paths,'/notificaciones'],`Inicio: funciones de ${role}`);

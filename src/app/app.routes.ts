@@ -14,6 +14,7 @@ export const routes:Routes=[
  {path:'',canActivate:[authGuard],canActivateChild:[authGuard],loadComponent:()=>import('./core/layout/shell.component').then(m=>m.ShellComponent),children:[
   {path:'expedientes',pathMatch:'full',redirectTo:()=>({DOCENTE:'/docente/informes',ESTUDIANTE:'/mis-solicitudes',COMISION:'/comision/expedientes',SECRETARIA:'/secretaria/expedientes',ADMINISTRADOR:'/admin/operar'} as Record<string,string>)[inject(AuthService).session()?.rol||'']||'/inicio'},
   {path:'admin/operar',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/operar.component').then(m=>m.OperarComponent)},
+  {path:'admin/escuelas',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/escuelas.component').then(m=>m.EscuelasComponent)},
   {path:'admin/usuarios',canActivate:[adminGuard],loadComponent:()=>import('./features/usuarios/usuarios.component').then(m=>m.UsuariosComponent)},
   {path:'cambiar-clave',loadComponent:()=>import('./features/usuarios/cambiar-clave.component').then(m=>m.CambiarClaveComponent)},
   {path:'chat',canActivate:[chatGuard],loadComponent:()=>import('./features/chat/chat.component').then(m=>m.ChatComponent)},
