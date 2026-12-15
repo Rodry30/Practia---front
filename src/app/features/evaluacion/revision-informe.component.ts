@@ -12,6 +12,13 @@ import { RevisionesService, DetalleRevisionInforme, estadoInforme } from './revi
 import { EnviosService } from '../comision/envios.service';
 @Component({selector:'app-revision-informe',imports:[RevisionIaComponent,ProcedenciaIaComponent,ValidarInformeComponent,VersionesInformeComponent,FormalizarObservacionesComponent,DatePipe,DecimalPipe,FormsModule],styleUrl:'../secretaria/secretaria.css',template:`
 <section class="review-panel"><h2>Revisión del informe</h2>
+@if(detalle()){
+<div class="info-note" style="display:block;margin:16px 0"><strong>Formato de revisión editable</strong>
+<p style="margin:8px 0">Descarga la plantilla Word, completa los datos y el cuadro de revisión, expórtala a PDF y firma el documento.</p>
+<a class="button secondary" [href]="comision?'/formatos/revision/formato-revision-comision.docx':'/formatos/revision/formato-revision-docente.docx'" [download]="comision?'formato-revision-comision.docx':'formato-revision-docente.docx'">{{comision?'Descargar formato de Comisión (Word)':'Descargar formato de Docente (Word)'}}</a>
+@if(comision){<p class="muted" style="margin:10px 0 0">Formato de apoyo a la revisión. Para validar, adjunta el informe académico de la versión conforme con las firmas de la Comisión.</p>}@else{<p class="muted" style="margin:10px 0 0">Si registras observaciones, adjunta el PDF firmado en esta revisión. La conformidad se registra con la confirmación del docente.</p>}
+</div>}
+
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
 @if(cargando()){<p role="status">Consultando revisión…</p>}@else if(detalle();as d){
 @if(!comision){<app-revision-ia [informeId]="d.informe.informeId" [versionId]="d.informe.versionId" [numeroVersion]="d.informe.numeroVersion" [pendiente]="!d.revision&&d.informe.estado==='PENDIENTE_REVISION'&&!guardando()&&!incierto()" (preparar)="usarIa($event)" />}@else if(d.revision){<app-procedencia-ia [expedienteId]="d.informe.expedienteId" />}
