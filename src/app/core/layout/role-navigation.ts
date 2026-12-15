@@ -43,7 +43,7 @@ const links: Readonly<Record<string, readonly WorkspaceLink[]>> = {
 /** Menú e Inicio comparten la misma política. El backend conserva la autorización. */
 export function workspaceLinks(role: string | undefined, forcePassword = false): WorkspaceLink[] {
   if (forcePassword) return [password];
-  return [...(links[role || ''] || [])];
+  return links[role || ''] ? [...links[role!], {path:'/notificaciones',label:'Notificaciones',description:'Consulta los avisos y abre el trámite correspondiente.',icon:'bell'}] : [];
 }
 
 export function navigationLinks(role: string | undefined, forcePassword = false): WorkspaceLink[] {

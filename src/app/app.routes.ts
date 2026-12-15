@@ -44,15 +44,8 @@ export const routes:Routes=[
   {path:'solicitudes/:id',canActivate:[estudianteGuard],loadComponent:()=>import('./features/solicitudes/solicitud.component').then(m=>m.SolicitudComponent)},
   {path:'requisitos',canActivate:[estudianteGuard],loadComponent:()=>import('./features/requisitos/requisitos.component').then(m=>m.RequisitosComponent)},
   {path:'evaluaciones',pathMatch:'full',redirectTo:()=>({DOCENTE:'/docente/informes',COMISION:'/comision/expedientes',ADMINISTRADOR:'/admin/operar'} as Record<string,string>)[inject(AuthService).session()?.rol||'']||'/inicio'},
+  {path:'notificaciones',loadComponent:()=>import('./features/notificaciones/notificaciones.component').then(m=>m.NotificacionesComponent)},
   {path:'inicio',loadComponent:()=>import('./features/inicio/inicio.component').then(m=>m.InicioComponent)},
-  ...[
-
-
-
-
-
-   ['notificaciones','Notificaciones','Aquí se mostrarán avisos de asignaciones, mensajes, revisiones y constancias.']
-  ].map(([path,title,description])=>({path,data:{title,description},loadComponent:()=>import('./shared/components/pendiente.component').then(m=>m.PendienteComponent)})),
   {path:'',pathMatch:'full',redirectTo:'inicio'}
  ]},
  {path:'**',redirectTo:'inicio'}

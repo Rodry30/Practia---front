@@ -11,9 +11,9 @@ const expected = {
   ADMINISTRADOR: ['/admin/operar','/admin/usuarios']
 };
 for (const [role,paths] of Object.entries(expected)) {
-  assert.deepEqual(workspaceLinks(role).map(x=>x.path),paths,`Inicio: funciones de ${role}`);
+  assert.deepEqual(workspaceLinks(role).map(x=>x.path),[...paths,'/notificaciones'],`Inicio: funciones de ${role}`);
   const menu=navigationLinks(role).map(x=>x.path);
-  assert.deepEqual(menu,['/inicio',...paths,'/cambiar-clave'],`Menú: funciones de ${role}`);
+  assert.deepEqual(menu,['/inicio',...paths,'/notificaciones','/cambiar-clave'],`Menú: funciones de ${role}`);
   assert.equal(new Set(menu).size,menu.length,`Sin destinos duplicados: ${role}`);
   assert.deepEqual(navigationLinks(role,true).map(x=>x.path),['/cambiar-clave']);
 }
