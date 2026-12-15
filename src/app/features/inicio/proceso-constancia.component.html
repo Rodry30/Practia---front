@@ -1,0 +1,40 @@
+<section class="process-map" aria-labelledby="process-title">
+  <div class="map-heading">
+    <div><p class="eyebrow">GUÍA DEL PROCESO</p><h2 id="process-title">De la solicitud a la constancia<span>.</span></h2><p class="map-intro">Conoce quién recibe tu documentación y qué sucede en cada etapa.</p></div>
+    <span class="map-label"><app-icon name="folder" /> Trámite de constancia</span>
+  </div>
+
+  <div class="phase-label"><span>01</span> PRESENTACIÓN Y REVISIÓN</div>
+  <ol class="main-flow" aria-label="Etapas de presentación y revisión">
+    <li class="flow-node student"><div class="node-top"><span class="actor">Estudiante</span><span class="node-icon"><app-icon name="upload" /></span></div><h3>Presenta la solicitud</h3><p>Adjunta los requisitos y el primer entregable de su informe de prácticas.</p><span class="node-number">01</span></li>
+    <li class="flow-node secretary"><div class="node-top"><span class="actor">Secretaría</span><span class="node-icon"><app-icon name="folder" /></span></div><h3>Revisa y deriva</h3><p>Verifica los documentos y envía el expediente conforme a la Comisión.</p><span class="node-number">02</span></li>
+    <li class="flow-node commission"><div class="node-top"><span class="actor">Comisión de Prácticas</span><span class="node-icon"><app-icon name="review" /></span></div><h3>Asigna y remite</h3><p>Designa al docente calificador y le envía el informe para su revisión.</p><span class="node-number">03</span></li>
+    <li class="flow-node teacher"><div class="node-top"><span class="actor">Docente calificador</span><span class="node-icon"><app-icon name="review" /></span></div><h3>Evalúa el informe</h3><p>Revisa la versión recibida y registra su conformidad u observaciones.</p><span class="node-number">04</span></li>
+  </ol>
+
+  <div class="decision"><span class="decision-line" aria-hidden="true"></span><span class="decision-diamond" aria-hidden="true">?</span><h3>¿El informe es conforme?</h3><span class="decision-line" aria-hidden="true"></span></div>
+  <div class="outcomes">
+    <section class="outcome approved" aria-labelledby="approved-title">
+      <div class="outcome-heading"><span class="result-icon"><app-icon name="check" /></span><div><span class="result-label">SÍ · CONTINÚA LA VALIDACIÓN</span><h3 id="approved-title">Hacia tu constancia</h3></div></div>
+      <p class="outcome-intro">Con la conformidad del docente, el trámite vuelve a la Comisión y a Secretaría.</p>
+      <ol class="return-flow" aria-label="Flujo después de la conformidad">
+        <li><span class="route-dot" aria-hidden="true"></span><div><strong>Comisión de Prácticas</strong><p>Valida el informe conforme y adjunta el documento firmado.</p></div></li>
+        <li><span class="route-dot" aria-hidden="true"></span><div><strong>Secretaría</strong><p>Registra la emisión y pone a disposición la constancia oficial.</p></div></li>
+        <li><span class="route-dot" aria-hidden="true"></span><div><strong>Estudiante</strong><p>Consulta y descarga su constancia desde Practia.</p></div></li>
+      </ol>
+      <div class="outcome-footer"><app-icon name="certificate" /><span>El proceso concluye con la constancia disponible.</span></div>
+    </section>
+
+    <section class="outcome observed" aria-labelledby="observed-title">
+      <div class="outcome-heading"><span class="result-icon"><app-icon name="review" /></span><div><span class="result-label">NO · REQUIERE SUBSANACIÓN</span><h3 id="observed-title">Corrige y continúa</h3></div></div>
+      <p class="outcome-intro">El docente adjunta el PDF de observaciones firmadas y el trámite sigue esta ruta.</p>
+      <ol class="return-flow" aria-label="Flujo de observaciones y subsanación">
+        <li><span class="route-dot" aria-hidden="true"></span><div><strong>Comisión de Prácticas</strong><p>Formaliza las observaciones registradas por el docente.</p></div></li>
+        <li><span class="route-dot" aria-hidden="true"></span><div><strong>Secretaría</strong><p>Comunica al estudiante las observaciones y su PDF.</p></div></li>
+        <li><span class="route-dot" aria-hidden="true"></span><div><strong>Estudiante</strong><p>Envía solo una nueva versión del informe; conserva los demás documentos.</p></div></li>
+      </ol>
+      <div class="outcome-footer"><app-icon name="arrow" /><span>Vuelve al mismo docente, por Secretaría y Comisión.</span></div>
+    </section>
+  </div>
+  <p class="map-note"><app-icon name="info" /><span>Este esquema explica el recorrido general. El estado de cada trámite se consulta en su detalle.</span></p>
+</section>
