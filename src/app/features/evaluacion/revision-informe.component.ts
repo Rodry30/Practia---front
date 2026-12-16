@@ -1,3 +1,4 @@
+import { ReferenciaTramiteComponent } from '../../shared/components/referencia-tramite.component';
 import { RevisionIaComponent } from '../revision-ia/revision-ia.component';
 import { ProcedenciaIaComponent } from '../revision-ia/procedencia-ia.component';
 import { IncorporacionIa } from '../revision-ia/ia.service';
@@ -13,7 +14,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RevisionesService, DetalleRevisionInforme, estadoInforme } from './revisiones.service';
 import { EnviosService } from '../comision/envios.service';
-@Component({selector:'app-revision-informe',imports:[RouterLink,RevisionIaComponent,ProcedenciaIaComponent,ValidarInformeComponent,VersionesInformeComponent,FormalizarObservacionesComponent,DatePipe,DecimalPipe,FormsModule],styleUrls:['../secretaria/secretaria.css','./revision-informe.component.css'],template:`
+@Component({selector:'app-revision-informe',imports:[ReferenciaTramiteComponent,RouterLink,RevisionIaComponent,ProcedenciaIaComponent,ValidarInformeComponent,VersionesInformeComponent,FormalizarObservacionesComponent,DatePipe,DecimalPipe,FormsModule],styleUrls:['../secretaria/secretaria.css','./revision-informe.component.css'],template:`
 @if(comision){
 <section class="review-panel" [class.comision-integrada]="integradoComision"><h2>Revisión y validación del informe</h2>
 @if(detalle()){
@@ -26,7 +27,7 @@ import { EnviosService } from '../comision/envios.service';
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
 @if(cargando()){<p role="status">Consultando revisión…</p>}@else if(detalle();as d){
 @if(!comision){<app-revision-ia [informeId]="d.informe.informeId" [versionId]="d.informe.versionId" [numeroVersion]="d.informe.numeroVersion" [pendiente]="!d.revision&&d.informe.estado==='PENDIENTE_REVISION'&&!guardando()&&!incierto()" (preparar)="usarIa($event)" />}@else if(d.revision){<details class="commission-template"><summary>Procedencia de las sugerencias IA</summary><app-procedencia-ia [expedienteId]="d.informe.expedienteId" /></details>}
-<span class="badge">{{estado(d.informe.estado)}}</span><h3>Versión entregada al docente · Versión {{d.informe.numeroVersion}}</h3><p>{{d.informe.nombre}}</p>
+<span class="badge">{{estado(d.informe.estado)}}</span><app-referencia-tramite [expedienteId]="d.informe.expedienteId" /><h3>Versión entregada al docente · Versión {{d.informe.numeroVersion}}</h3><p>{{d.informe.nombre}}</p>
 @if(!comision){<button type="button" class="secondary" (click)="descargarOriginal()" [disabled]="descargando()">Descargar informe recibido</button>}
 @if(d.revision;as r){@if(r.resultado==='CONFORME'){<h3>Conformidad registrada</h3><span class="badge">Informe conforme por el docente</span><p>Registrada el {{r.creadaEn|date:'dd/MM/yyyy HH:mm'}} para esta versión del informe.</p>@if(r.observaciones){<h4>Comentario del docente</h4><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{r.observaciones}}</p>}<p class="muted">{{d.informe.estado==='INFORME_VALIDADO'?'Informe validado por la Comisión.':'Pendiente de validación por la Comisión.'}} La constancia se emite al finalizar el trámite.</p><app-validar-informe [expedienteId]="d.informe.expedienteId" [ambito]="comision?'comision':'docente'" [revisionId]="r.id" [versionId]="d.informe.versionId" [estado]="d.informe.estado" (validado)="marcarValidado()" />}@else{<h3>Observaciones registradas</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{r.observaciones}}</p><p>Registradas el {{r.creadaEn|date:'dd/MM/yyyy HH:mm'}}. {{['OBSERVACIONES_FORMALIZADAS','OBSERVACIONES_COMUNICADAS','SUBSANACION_PRESENTADA','SUBSANACION_EN_COMISION'].includes(d.informe.estado)?'Formalizadas por la Comisión.':'Pendientes de formalización por la Comisión.'}}</p><p><strong>{{r.nombre}}</strong> · {{r.tamanio/1024|number:'1.0-1'}} KB</p><button type="button" class="secondary" (click)="descargarRevision()" [disabled]="descargando()">Descargar PDF de observaciones firmadas</button>@if(comision){<app-formalizar-observaciones [expedienteId]="referencia" [revisionId]="r.id" [versionId]="r.versionId" [estadoInforme]="d.informe.estado" (formalizada)="marcarFormalizada()" />}
 }}@else if(comision){<p>El docente todavía no ha registrado el resultado de esta revisión.</p>
@@ -47,7 +48,7 @@ import { EnviosService } from '../comision/envios.service';
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
 @if(cargando()){<p role="status">Consultando revisión…</p>}@else if(detalle();as d){
 <header class="report-summary">
- <div><span class="eyebrow">INFORME RECIBIDO · VERSIÓN {{d.informe.numeroVersion}}</span><h2>{{d.informe.nombre}}</h2><p class="muted">Recibido el {{d.informe.enviadoEn|date:'dd/MM/yyyy HH:mm'}} · {{d.informe.tamanio/1024|number:'1.0-1'}} KB</p></div>
+ <div><span class="eyebrow">INFORME RECIBIDO · VERSIÓN {{d.informe.numeroVersion}}</span><app-referencia-tramite [expedienteId]="d.informe.expedienteId" [destacada]="true" /><p>Archivo: {{d.informe.nombre}}</p><p class="muted">Recibido el {{d.informe.enviadoEn|date:'dd/MM/yyyy HH:mm'}} · {{d.informe.tamanio/1024|number:'1.0-1'}} KB</p></div>
  <span class="badge">{{estado(d.informe.estado)}}</span>
 </header>
 <div class="report-actions"><button type="button" class="secondary" (click)="descargarOriginal()" [disabled]="descargando()">{{descargando()?'Descargando…':'Descargar informe'}}</button><a class="button secondary" routerLink="/chat">Conversaciones</a></div>
@@ -59,7 +60,7 @@ import { EnviosService } from '../comision/envios.service';
  @if(errorVista()){<p role="alert">{{errorVista()}}</p>}
  @if(vistaPdf();as pdf){<iframe class="pdf-preview" [src]="pdf" title="Vista previa del informe recibido"></iframe><p class="muted">Si tu navegador no muestra el PDF, utiliza «Descargar informe».</p>}@else{<div class="document-placeholder"><strong>Informe de prácticas · Versión {{d.informe.numeroVersion}}</strong><p>Abre la vista previa o descarga el PDF para revisarlo.</p></div>}
  <details class="report-history"><summary>Historial de versiones</summary><app-versiones-informe [expedienteId]="d.informe.expedienteId" ambito="docente" /></details>
- <details class="report-history"><summary>Datos del trámite</summary><p class="muted">Expediente: {{d.informe.expedienteId}}</p></details>
+ <details class="report-history"><summary>Datos del trámite</summary><app-referencia-tramite [expedienteId]="d.informe.expedienteId" /></details>
 </section>
 <section id="panel-revision" role="tabpanel" aria-labelledby="tab-revision" tabindex="0" [hidden]="pestana()!=='revision'" class="tab-content">
  <div class="section-heading"><div><h3>Mi revisión</h3><p class="muted">Registra el resultado de tu evaluación de la versión {{d.informe.numeroVersion}}.</p></div></div>

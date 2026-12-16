@@ -1,3 +1,4 @@
+import { ReferenciaTramiteComponent } from '../../shared/components/referencia-tramite.component';
 import { Component, DestroyRef, ElementRef, ViewChild, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
@@ -8,11 +9,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService } from '../../core/auth/auth.service';
 import { ChatService, Conversacion, Mensaje, PaginaChat } from './chat.service';
 import { SkeletonComponent } from '../../shared/components/skeleton.component';
-@Component({selector:'app-chat',imports:[RouterLink,FormsModule,DatePipe,SkeletonComponent],styleUrl:'./chat.component.css',template:`
+@Component({selector:'app-chat',imports:[ReferenciaTramiteComponent,RouterLink,FormsModule,DatePipe,SkeletonComponent],styleUrl:'./chat.component.css',template:`
 <div class="page-heading"><div><p class="eyebrow">ACOMPAÑAMIENTO DEL INFORME</p><h1>Conversaciones<span class="blue-text">.</span></h1><p>Coordina con {{docente?'el estudiante titular':'tu docente asignado'}} sobre el informe de prácticas.</p></div>@if(id()){<a class="button secondary" routerLink="/chat">Ver conversaciones</a>}</div>
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
 @if(cargando()){<app-skeleton />}
-@if(conversacion();as c){<section class="chat-panel"><header><h2>{{c.nombreInforme}}</h2><p>Docente: {{c.docenteNombre}} · Expediente {{c.expedienteId}}</p><p class="muted">Las observaciones formales y los PDF se gestionan en Revisión. Los mensajes de este chat sirven para coordinar.</p>@if(!docente){<a [routerLink]="['/mis-solicitudes',c.expedienteId]">Ver seguimiento del trámite</a>}</header>
+@if(conversacion();as c){<section class="chat-panel"><header><app-referencia-tramite [expedienteId]="c.expedienteId" [destacada]="true" /><p class="muted">Archivo: {{c.nombreInforme}}</p><p>Docente: {{c.docenteNombre}}</p><p class="muted">Las observaciones formales y los PDF se gestionan en Revisión. Los mensajes de este chat sirven para coordinar.</p>@if(!docente){<a [routerLink]="['/mis-solicitudes',c.expedienteId]">Ver seguimiento del trámite</a>}</header>
 <div class="chat-toolbar"><button class="secondary" (click)="anteriores()" [disabled]="!hayAnteriores()||cargandoAnteriores()">{{cargandoAnteriores()?'Cargando…':'Cargar mensajes anteriores'}}</button><button class="secondary" (click)="actualizar()" [disabled]="actualizando()">Actualizar mensajes</button></div>
 @if(aviso()){<p class="chat-status" role="status">{{aviso()}}</p>}
 <div class="mensajes" #panel aria-label="Historial de mensajes" [attr.aria-busy]="actualizando()">
@@ -21,7 +22,7 @@ import { SkeletonComponent } from '../../shared/components/skeleton.component';
 </div><form (ngSubmit)="enviar()"><label for="texto-chat">Mensaje</label><textarea id="texto-chat" name="contenido" [(ngModel)]="texto" maxlength="2000" rows="3" [disabled]="enviando()||incierto()" placeholder="Escribe tu mensaje…"></textarea><div class="chat-toolbar"><small>{{texto.length}} / 2000 caracteres</small><button type="submit" [disabled]="enviando()||!texto.trim()">{{enviando()?'Enviando…':incierto()?'Reintentar el mismo mensaje':'Enviar mensaje'}}</button></div>
 @if(incierto()){<p role="status">No se confirmó el envío. Conservamos el texto y su identificador para reintentar sin duplicarlo. Mantén esta página abierta.</p>}</form></section>
 }@else if(bandeja();as b){<section class="chat-panel">@if(!b.conversaciones.length){<h2>No hay conversaciones disponibles en esta página</h2><p>El chat se habilita cuando la Comisión envía el informe al docente asignado.</p>}
-@for(c of b.conversaciones;track c.expedienteId){<article class="chat-row"><div><h2>{{c.nombreInforme}}</h2><p>Docente: {{c.docenteNombre}}</p><small>Expediente {{c.expedienteId}}</small></div><a class="button secondary" [routerLink]="['/chat',c.expedienteId]">Abrir conversación</a></article>}
+@for(c of b.conversaciones;track c.expedienteId){<article class="chat-row"><div><app-referencia-tramite [expedienteId]="c.expedienteId" [destacada]="true" /><p class="muted">Archivo: {{c.nombreInforme}}</p><p>Docente: {{c.docenteNombre}}</p></div><a class="button secondary" [routerLink]="['/chat',c.expedienteId]">Abrir conversación</a></article>}
 <div class="chat-toolbar"><button class="secondary" (click)="listar(pagina()-1)" [disabled]="pagina()===0">Anterior</button><span>Página {{pagina()+1}}</span><button class="secondary" (click)="listar(pagina()+1)" [disabled]="!b.hayMas">Siguiente</button></div></section>}
 @if(!id()){<button class="secondary" (click)="listar(pagina())" [disabled]="cargando()">Actualizar conversaciones</button>}@else if(!conversacion()&&!cargando()){<button class="secondary" (click)="abrir()">Reintentar consulta</button>}
 `})

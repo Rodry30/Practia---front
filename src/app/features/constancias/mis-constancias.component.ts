@@ -1,3 +1,4 @@
+import { ReferenciaTramiteComponent } from '../../shared/components/referencia-tramite.component';
 import { Component, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -7,18 +8,18 @@ import { Observable, map } from 'rxjs';
 import { MiConstancia, MisConstancias, MisConstanciasService } from './mis-constancias.service';
 import { SkeletonComponent } from '../../shared/components/skeleton.component';
 
-@Component({selector:'app-mis-constancias',imports:[RouterLink,DatePipe,DecimalPipe,SkeletonComponent],
+@Component({selector:'app-mis-constancias',imports:[ReferenciaTramiteComponent,RouterLink,DatePipe,DecimalPipe,SkeletonComponent],
  styleUrl:'../secretaria/secretaria.css',template:`
 <div class="page-heading"><div><p class="eyebrow">MI TRÁMITE</p><h1>Mis constancias<span class="blue-text">.</span></h1><p>Consulta y descarga las constancias emitidas a tu nombre.</p></div>
 @if(id()){<a class="button secondary" routerLink="/constancias">Ver mis constancias</a>}</div>
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
 @if(cargando()){<app-skeleton />}
-@if(detalle();as c){<section class="review-panel"><span class="badge">Constancia emitida</span><h2>{{c.numero}}</h2>
+@if(detalle();as c){<section class="review-panel"><span class="badge">Constancia emitida</span><h2>{{c.numero}}</h2><app-referencia-tramite [expedienteId]="c.expedienteId" />
 <p>Emitida el {{c.emitidaEn|date:'dd/MM/yyyy HH:mm'}}</p><p>{{c.nombre}} · {{c.tamanio/1024|number:'1.0-1'}} KB</p>
 <div class="actions"><button (click)="descargar(c)" [disabled]="descargando()">{{descargando()?'Descargando…':'Descargar constancia PDF'}}</button><a class="button secondary" [routerLink]="['/solicitudes',c.expedienteId]">Ver solicitud</a></div></section>}
 @if(bandeja();as b){<section class="review-panel">
 @if(!b.constancias.length){<h2>Todavía no tienes constancias emitidas</h2><p>Tu constancia aparecerá aquí cuando Secretaría complete la emisión.</p>}
-@for(c of b.constancias;track c.id){<article class="inbox-row"><div><span class="badge">Constancia emitida</span><h2>{{c.numero}}</h2><p>{{c.nombre}}</p><small>{{c.emitidaEn|date:'dd/MM/yyyy HH:mm'}}</small></div><a class="button secondary" [routerLink]="['/constancias',c.expedienteId]">Ver y descargar</a></article>}
+@for(c of b.constancias;track c.id){<article class="inbox-row"><div><span class="badge">Constancia emitida</span><h2>{{c.numero}}</h2><app-referencia-tramite [expedienteId]="c.expedienteId" /><p>{{c.nombre}}</p><small>{{c.emitidaEn|date:'dd/MM/yyyy HH:mm'}}</small></div><a class="button secondary" [routerLink]="['/constancias',c.expedienteId]">Ver y descargar</a></article>}
 <div class="pager"><button class="secondary" (click)="cargar(pagina()-1)" [disabled]="pagina()===0||cargando()">Anterior</button><span>Página {{pagina()+1}}</span><button class="secondary" (click)="cargar(pagina()+1)" [disabled]="!b.hayMas||cargando()">Siguiente</button></div></section>}
 <button class="secondary" (click)="cargar(id()?0:pagina())" [disabled]="cargando()">Actualizar</button>
 `})
