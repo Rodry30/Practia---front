@@ -4,7 +4,7 @@ import { IncorporacionIa } from '../revision-ia/ia.service';
 import { ValidarInformeComponent } from '../validacion/validar-informe.component';
 import { VersionesInformeComponent } from '../subsanacion/versiones-informe.component';
 import { FormalizarObservacionesComponent } from './formalizar-observaciones.component';
-import { Component, Input, OnChanges, DestroyRef, inject, signal } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, DestroyRef, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,17 +15,17 @@ import { RevisionesService, DetalleRevisionInforme, estadoInforme } from './revi
 import { EnviosService } from '../comision/envios.service';
 @Component({selector:'app-revision-informe',imports:[RouterLink,RevisionIaComponent,ProcedenciaIaComponent,ValidarInformeComponent,VersionesInformeComponent,FormalizarObservacionesComponent,DatePipe,DecimalPipe,FormsModule],styleUrls:['../secretaria/secretaria.css','./revision-informe.component.css'],template:`
 @if(comision){
-<section class="review-panel"><h2>Revisión del informe</h2>
+<section class="review-panel" [class.comision-integrada]="integradoComision"><h2>Revisión y validación del informe</h2>
 @if(detalle()){
-<div class="info-note" style="display:block;margin:16px 0"><strong>Formato de revisión editable</strong>
+<details class="commission-template"><summary>Plantilla Word de apoyo para la Comisión</summary><div class="info-note" style="display:block;margin:16px 0"><strong>Formato de revisión editable</strong>
 <p style="margin:8px 0">Descarga la plantilla Word, completa los datos y el cuadro de revisión, expórtala a PDF y firma el documento.</p>
 <a class="button secondary" [href]="comision?'/formatos/revision/formato-revision-comision.docx':'/formatos/revision/formato-revision-docente.docx'" [download]="comision?'formato-revision-comision.docx':'formato-revision-docente.docx'">{{comision?'Descargar formato de Comisión (Word)':'Descargar formato de Docente (Word)'}}</a>
 @if(comision){<p class="muted" style="margin:10px 0 0">Formato de apoyo a la revisión. Para validar, adjunta el informe académico de la versión conforme con las firmas de la Comisión.</p>}@else{<p class="muted" style="margin:10px 0 0">Si registras observaciones, adjunta el PDF firmado en esta revisión. La conformidad se registra con la confirmación del docente.</p>}
-</div>}
+</div></details>}
 
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
 @if(cargando()){<p role="status">Consultando revisión…</p>}@else if(detalle();as d){
-@if(!comision){<app-revision-ia [informeId]="d.informe.informeId" [versionId]="d.informe.versionId" [numeroVersion]="d.informe.numeroVersion" [pendiente]="!d.revision&&d.informe.estado==='PENDIENTE_REVISION'&&!guardando()&&!incierto()" (preparar)="usarIa($event)" />}@else if(d.revision){<app-procedencia-ia [expedienteId]="d.informe.expedienteId" />}
+@if(!comision){<app-revision-ia [informeId]="d.informe.informeId" [versionId]="d.informe.versionId" [numeroVersion]="d.informe.numeroVersion" [pendiente]="!d.revision&&d.informe.estado==='PENDIENTE_REVISION'&&!guardando()&&!incierto()" (preparar)="usarIa($event)" />}@else if(d.revision){<details class="commission-template"><summary>Procedencia de las sugerencias IA</summary><app-procedencia-ia [expedienteId]="d.informe.expedienteId" /></details>}
 <span class="badge">{{estado(d.informe.estado)}}</span><h3>Versión entregada al docente · Versión {{d.informe.numeroVersion}}</h3><p>{{d.informe.nombre}}</p>
 @if(!comision){<button type="button" class="secondary" (click)="descargarOriginal()" [disabled]="descargando()">Descargar informe recibido</button>}
 @if(d.revision;as r){@if(r.resultado==='CONFORME'){<h3>Conformidad registrada</h3><span class="badge">Informe conforme por el docente</span><p>Registrada el {{r.creadaEn|date:'dd/MM/yyyy HH:mm'}} para esta versión del informe.</p>@if(r.observaciones){<h4>Comentario del docente</h4><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{r.observaciones}}</p>}<p class="muted">{{d.informe.estado==='INFORME_VALIDADO'?'Informe validado por la Comisión.':'Pendiente de validación por la Comisión.'}} La constancia se emite al finalizar el trámite.</p><app-validar-informe [expedienteId]="d.informe.expedienteId" [ambito]="comision?'comision':'docente'" [revisionId]="r.id" [versionId]="d.informe.versionId" [estado]="d.informe.estado" (validado)="marcarValidado()" />}@else{<h3>Observaciones registradas</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">{{r.observaciones}}</p><p>Registradas el {{r.creadaEn|date:'dd/MM/yyyy HH:mm'}}. {{['OBSERVACIONES_FORMALIZADAS','OBSERVACIONES_COMUNICADAS','SUBSANACION_PRESENTADA','SUBSANACION_EN_COMISION'].includes(d.informe.estado)?'Formalizadas por la Comisión.':'Pendientes de formalización por la Comisión.'}}</p><p><strong>{{r.nombre}}</strong> · {{r.tamanio/1024|number:'1.0-1'}} KB</p><button type="button" class="secondary" (click)="descargarRevision()" [disabled]="descargando()">Descargar PDF de observaciones firmadas</button>@if(comision){<app-formalizar-observaciones [expedienteId]="referencia" [revisionId]="r.id" [versionId]="r.versionId" [estadoInforme]="d.informe.estado" (formalizada)="marcarFormalizada()" />}
@@ -41,7 +41,7 @@ import { EnviosService } from '../comision/envios.service';
 <button type="submit" [disabled]="guardando()||!archivo()||!observaciones.trim()||!firmaDeclarada">{{guardando()?'Registrando revisión…':incierto()?'Reintentar la misma revisión':'Registrar observaciones'}}</button></form>}
 }@else{<p>El informe no está pendiente de revisión en esta etapa.</p>}
 }
-<button type="button" class="secondary" (click)="cargar()" [disabled]="guardando()||cargando()">Actualizar revisión</button></section>@if(detalle();as d){<app-versiones-informe [expedienteId]="d.informe.expedienteId" [ambito]="comision?'comision':'docente'" />}
+<button type="button" class="secondary" (click)="cargar()" [disabled]="guardando()||cargando()">Actualizar revisión</button></section>@if(detalle();as d){<details class="commission-template"><summary>Versiones y antecedentes del informe</summary><app-versiones-informe [expedienteId]="d.informe.expedienteId" [ambito]="comision?'comision':'docente'" /></details>}
 }@else{
 <section class="review-workspace" aria-label="Revisión del informe">
 @if(error()){<div class="alert error-alert" role="alert">{{error()}}</div>}
@@ -83,7 +83,7 @@ import { EnviosService } from '../comision/envios.service';
 }
 </section>}
 `}) export class RevisionInformeComponent implements OnChanges {
- @Input({required:true}) referencia='';@Input() comision=false;
+ @Input() integradoComision=false;@Input() actualizacion=0;@Output() estadoCambiado=new EventEmitter<string>();@Input({required:true}) referencia='';@Input() comision=false;
  private readonly api=inject(RevisionesService);private readonly envios=inject(EnviosService);private clave=crypto.randomUUID();
  readonly detalle=signal<DetalleRevisionInforme|null>(null);readonly archivo=signal<File|null>(null);readonly cargando=signal(false);readonly guardando=signal(false);readonly incierto=signal(false);readonly error=signal('');readonly descargando=signal(false);readonly estado=estadoInforme;
  incorporacionIaId:string|undefined;
@@ -99,12 +99,12 @@ import { EnviosService } from '../comision/envios.service';
  private limpiarVista(){this.solicitudVista++;if(this.urlPdf)URL.revokeObjectURL(this.urlPdf);this.urlPdf='';this.vistaPdf.set(null);this.cargandoVista.set(false);this.errorVista.set('');}
  verOriginal(){const d=this.detalle();if(!d||this.comision||this.cargandoVista())return;this.limpiarVista();const solicitud=this.solicitudVista;this.cargandoVista.set(true);this.envios.descargar(d.informe.informeId).pipe(takeUntilDestroyed(this.destroy)).subscribe({next:b=>{if(solicitud!==this.solicitudVista)return;this.urlPdf=URL.createObjectURL(new Blob([b],{type:'application/pdf'}));this.vistaPdf.set(this.sanitizer.bypassSecurityTrustResourceUrl(this.urlPdf));this.cargandoVista.set(false);},error:()=>{if(solicitud!==this.solicitudVista)return;this.cargandoVista.set(false);this.errorVista.set('No pudimos abrir la vista previa. Puedes descargar el informe o reintentar.');}});}
  ngOnChanges(){this.pestana.set('informe');this.cargar();}
- cargar(){if(this.guardando())return;this.limpiarVista();this.cargando.set(true);this.error.set('');this.detalle.set(null);this.archivo.set(null);this.observaciones='';this.incorporacionIaId=undefined;this.firmaDeclarada=false;this.resultadoElegido='OBSERVADO';this.comentarioConformidad='';this.conformidadConfirmada=false;this.incierto.set(false);this.clave=crypto.randomUUID();this.api.consultar(this.referencia,this.comision).subscribe({next:d=>{this.detalle.set(d);this.cargando.set(false);},error:e=>{this.cargando.set(false);this.error.set(this.mensaje(e));}});}
+ cargar(){if(this.guardando())return;this.limpiarVista();this.cargando.set(true);this.error.set('');this.detalle.set(null);this.archivo.set(null);this.observaciones='';this.incorporacionIaId=undefined;this.firmaDeclarada=false;this.resultadoElegido='OBSERVADO';this.comentarioConformidad='';this.conformidadConfirmada=false;this.incierto.set(false);this.clave=crypto.randomUUID();this.api.consultar(this.referencia,this.comision).subscribe({next:d=>{this.detalle.set(d);this.estadoCambiado.emit(d.informe.estado);this.cargando.set(false);},error:e=>{this.cargando.set(false);this.error.set(this.mensaje(e));}});}
  seleccionar(event:Event){const input=event.target as HTMLInputElement,f=input.files?.[0]||null;this.error.set('');if(f&&(!f.name.toLowerCase().endsWith('.pdf')||f.size===0||f.size>10*1024*1024)){this.archivo.set(null);input.value='';this.error.set('Adjunta un PDF con contenido, de hasta 10 MB.');return;}this.archivo.set(f);}
  guardar(){const d=this.detalle(),f=this.archivo();if(!d||!f||this.guardando()||!this.firmaDeclarada||!this.observaciones.trim())return;this.guardando.set(true);this.error.set('');this.api.registrar(this.referencia,{revisionId:this.clave,versionId:d.informe.versionId,observaciones:this.observaciones.trim(),firmaDeclarada:this.firmaDeclarada,...(this.incorporacionIaId?{incorporacionIaId:this.incorporacionIaId}:{})},f).subscribe({next:r=>{this.detalle.set({...d,informe:{...d.informe,estado:'OBSERVADO_DOCENTE'},revision:r.revision});this.archivo.set(null);this.guardando.set(false);this.incierto.set(false);},error:(e:HttpErrorResponse)=>{this.guardando.set(false);this.incierto.set(e.status===0||e.status>=500);this.error.set(this.mensaje(e));}});}
  darConformidad(){const d=this.detalle();if(!d||!this.conformidadConfirmada||this.guardando())return;this.guardando.set(true);this.error.set('');this.api.conformidad(this.referencia,{revisionId:this.clave,versionId:d.informe.versionId,comentario:this.comentarioConformidad.trim(),confirmada:this.conformidadConfirmada}).subscribe({next:r=>{this.detalle.set({...d,informe:{...d.informe,estado:'CONFORME_DOCENTE'},revision:r.revision});this.archivo.set(null);this.guardando.set(false);this.incierto.set(false);},error:(e:HttpErrorResponse)=>{this.guardando.set(false);this.incierto.set(e.status===0||e.status>=500);this.error.set(this.mensaje(e));}});}
- marcarValidado(){const d=this.detalle();if(d)this.detalle.set({...d,informe:{...d.informe,estado:'INFORME_VALIDADO'}});}
- marcarFormalizada(){const d=this.detalle();if(d)this.detalle.set({...d,informe:{...d.informe,estado:'OBSERVACIONES_FORMALIZADAS'}});}
+ marcarValidado(){const d=this.detalle();if(d){this.detalle.set({...d,informe:{...d.informe,estado:'INFORME_VALIDADO'}});this.estadoCambiado.emit('INFORME_VALIDADO');}}
+ marcarFormalizada(){const d=this.detalle();if(d){this.detalle.set({...d,informe:{...d.informe,estado:'OBSERVACIONES_FORMALIZADAS'}});this.estadoCambiado.emit('OBSERVACIONES_FORMALIZADAS');}}
  descargarOriginal(){const d=this.detalle();if(!d||this.descargando())return;this.descargando.set(true);this.error.set('');this.envios.descargar(d.informe.informeId).subscribe({next:b=>this.entregar(b,d.informe.nombre),error:e=>this.falloDescarga(e)});}
  descargarRevision(){const r=this.detalle()?.revision;if(!r||r.resultado!=='OBSERVADO'||!r.nombre||this.descargando())return;const nombre=r.nombre;this.descargando.set(true);this.error.set('');this.api.descargar(this.referencia,this.comision).subscribe({next:b=>this.entregar(b,nombre),error:e=>this.falloDescarga(e)});}
  private entregar(b:Blob,nombre:string){const url=URL.createObjectURL(b),link=document.createElement('a');link.href=url;link.download=nombre;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);this.descargando.set(false);}
